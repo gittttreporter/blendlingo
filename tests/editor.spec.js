@@ -390,6 +390,17 @@ test('nothing is redrawn while nothing changes', async ({ openApp }) => {
 test.describe('phone', () => {
     test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
 
+    test('picking a colour says it was applied, and the view stays Solid like in Blender', async ({ openApp }) => {
+        const { page, get } = await sandbox(openApp);
+        await page.tap('.ed-tools button:has-text("View")');
+        await page.tap('.ed-menu button:has-text("Sidebar")');
+        await page.tap('[data-color="#ea7600"]');
+        await expect(page.locator('.ed-status')).toHaveText('Color applied.');
+        await expect(page.locator('.ed-status')).toBeInViewport({ ratio: 1 });
+        expect(await get(() => [sandboxEditor.active.color, sandboxEditor.shading])).toEqual(['#ea7600', 'SOLID']);
+        await expect(page.locator('.ed-status')).toContainText('Tap: select', { timeout: 5000 }); // goes away again
+    });
+
     test('buttons, one-finger orbit, dragging a tool and pinch zoom', async ({ openApp }) => {
         const { page, get } = await sandbox(openApp);
         const box = await page.locator('.ed-gl:visible').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;

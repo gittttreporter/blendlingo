@@ -988,7 +988,11 @@ class Editor {
         this.onChange(this);
     }
 
-    paint(color) { this.commit('color', () => (this.mode === 'EDIT' ? [this.active] : [...this.selected]).forEach(o => { o.color = color; }), { color }); }
+    /** Like in Blender, Solid view stays grey, so a message confirms the colour. */
+    paint(color) {
+        this.commit('color', () => (this.mode === 'EDIT' ? [this.active] : [...this.selected]).forEach(o => { o.color = color; }), { color });
+        this.say('ed_color_applied');
+    }
 
     setShading(mode) { this.shading = mode; this.note('shading', { mode }); }
     cmd_shading() {
