@@ -113,6 +113,15 @@
             animation: popIn 0.25s ease-out;
         }
 
+        .answer-right {
+            border-color: #58cc02 !important;
+            background: #24400f !important;
+        }
+        .answer-wrong {
+            border-color: #f87171 !important;
+            background: #4a1f1f !important;
+        }
+
         :focus-visible {
             outline: 2px solid #ffc800;
             outline-offset: 2px;
@@ -720,9 +729,9 @@
                 optional_lbl: 'Opțional',
                 step_workflow_lbl: 'Secvență Workflow (apasă pașii în ordine):',
                 correct_msg: 'Corect! Comanda a fost aplicată în viewport.',
-                wrong_msg: 'Greșit! Încearcă din nou.',
+                wrong_msg: "Greșit! Răspuns corect: {key}",
                 lesson_done_title: 'Lecție Completată!',
-                lesson_done_body: 'Ai câștigat XP și gems. Continuă în ritmul tău!',
+                lesson_done_body: "Răspunsuri corecte: {correct} din {total}. Ai câștigat +{xp} XP.",
                 reset_confirm_title: 'Resetezi progresul?',
                 reset_confirm_body: 'XP-ul și lecțiile completate vor fi resetate.',
                 cancel_btn: 'Anulează',
@@ -771,7 +780,15 @@
                 blitz_new_record: "RECORD NOU!",
                 blitz_expected: "Corect era: {key}",
                 blitz_streak: "Serie {n}",
-                workflow_hint: "Indiciu: ordinea corectă e afișată mai sus.",
+                lesson_missed: "Salvate la Rezolvare Greșeli: {n}. Primești +{xp} XP pentru fiecare rezolvată.",
+                mistake_saved: "Salvată la Rezolvare Greșeli.",
+                mistake_kept: "Rămâne la Rezolvare Greșeli.",
+                mistake_fixed: "Greșeală rezolvată! +{xp} XP",
+                mistakes_reward: "{n} de repetat • +{xp} XP fiecare",
+                review_done_body: "Greșeli rezolvate: {fixed} din {total}. Ai câștigat +{xp} XP.",
+                review_left: "Mai ai de repetat: {n}.",
+                review_now: "Repetă acum",
+                boss_needs: "Pentru a învinge boss-ul ai nevoie de {n} răspunsuri corecte din {total}.",
                 bug_cat_lbl: "Categorie",
                 bug_cat_ui: "Bug UI / Vizual",
                 bug_cat_key: "Bug Shortcut / Tastatură",
@@ -820,9 +837,9 @@
                 optional_lbl: 'Optional',
                 step_workflow_lbl: 'Combo Workflow (press steps in order):',
                 correct_msg: 'Correct! Command animated in the viewport.',
-                wrong_msg: 'Not quite! Try again.',
+                wrong_msg: "Not quite! Correct answer: {key}",
                 lesson_done_title: 'Lesson Complete!',
-                lesson_done_body: 'You earned XP and gems. Learn at your own pace!',
+                lesson_done_body: "{correct} of {total} correct. You earned +{xp} XP.",
                 reset_confirm_title: 'Reset progress?',
                 reset_confirm_body: 'Your XP and completed lessons will be reset.',
                 cancel_btn: 'Cancel',
@@ -871,7 +888,15 @@
                 blitz_new_record: "NEW HIGH SCORE!",
                 blitz_expected: "Expected: {key}",
                 blitz_streak: "Streak {n}",
-                workflow_hint: "Hint: the correct order is shown above.",
+                lesson_missed: "Saved to Review Mistakes: {n}. Fix them for +{xp} XP each.",
+                mistake_saved: "Saved to Review Mistakes.",
+                mistake_kept: "It stays in Review Mistakes.",
+                mistake_fixed: "Mistake fixed! +{xp} XP",
+                mistakes_reward: "{n} to review • +{xp} XP each",
+                review_done_body: "Mistakes fixed: {fixed} of {total}. You earned +{xp} XP.",
+                review_left: "Still to review: {n}.",
+                review_now: "Review now",
+                boss_needs: "You need {n} of {total} correct to clear the boss.",
                 bug_cat_lbl: "Category",
                 bug_cat_ui: "UI / visual bug",
                 bug_cat_key: "Shortcut / keyboard bug",
@@ -920,9 +945,9 @@
                 optional_lbl: 'Optional',
                 step_workflow_lbl: 'Combo-Workflow (Schritte nacheinander):',
                 correct_msg: 'Richtig! Im Viewport animiert.',
-                wrong_msg: 'Falsch! Versuche es erneut.',
+                wrong_msg: "Falsch! Richtige Antwort: {key}",
                 lesson_done_title: 'Lektion abgeschlossen!',
-                lesson_done_body: 'XP und Gems erhalten. Weiter so!',
+                lesson_done_body: "{correct} von {total} richtig. Du erhältst +{xp} XP.",
                 reset_confirm_title: 'Fortschritt zurücksetzen?',
                 reset_confirm_body: 'XP und abgeschlossene Lektionen werden gelöscht.',
                 cancel_btn: 'Abbrechen',
@@ -971,7 +996,15 @@
                 blitz_new_record: "NEUER REKORD!",
                 blitz_expected: "Richtig wäre: {key}",
                 blitz_streak: "Serie {n}",
-                workflow_hint: "Tipp: Die richtige Reihenfolge steht oben.",
+                lesson_missed: "Unter „Fehler üben“ gespeichert: {n}. Jeder behobene Fehler bringt +{xp} XP.",
+                mistake_saved: "Unter „Fehler üben“ gespeichert.",
+                mistake_kept: "Bleibt unter „Fehler üben“.",
+                mistake_fixed: "Fehler behoben! +{xp} XP",
+                mistakes_reward: "{n} zu üben • je +{xp} XP",
+                review_done_body: "Fehler behoben: {fixed} von {total}. Du erhältst +{xp} XP.",
+                review_left: "Noch zu üben: {n}.",
+                review_now: "Jetzt üben",
+                boss_needs: "Du brauchst {n} von {total} richtigen Antworten, um den Boss zu besiegen.",
                 bug_cat_lbl: "Kategorie",
                 bug_cat_ui: "UI- / Darstellungsfehler",
                 bug_cat_key: "Shortcut- / Tastaturfehler",
@@ -1020,9 +1053,9 @@
                 optional_lbl: 'Optionnel',
                 step_workflow_lbl: 'Workflow Combo (étapes dans l’ordre) :',
                 correct_msg: 'Correct ! Animation lancée dans le viewport.',
-                wrong_msg: 'Incorrect ! Réessayez.',
+                wrong_msg: "Incorrect ! Bonne réponse : {key}",
                 lesson_done_title: 'Leçon Terminée !',
-                lesson_done_body: 'XP et gemmes gagnés. Continuez !',
+                lesson_done_body: "{correct} sur {total} correctes. Vous gagnez +{xp} XP.",
                 reset_confirm_title: 'Réinitialiser la progression ?',
                 reset_confirm_body: 'Votre XP et vos leçons terminées seront réinitialisés.',
                 cancel_btn: 'Annuler',
@@ -1071,7 +1104,15 @@
                 blitz_new_record: "NOUVEAU RECORD !",
                 blitz_expected: "Réponse : {key}",
                 blitz_streak: "Série {n}",
-                workflow_hint: "Indice : le bon ordre est affiché ci-dessus.",
+                lesson_missed: "Ajoutées à Revoir les Erreurs : {n}. +{xp} XP par erreur corrigée.",
+                mistake_saved: "Ajoutée à Revoir les Erreurs.",
+                mistake_kept: "Elle reste dans Revoir les Erreurs.",
+                mistake_fixed: "Erreur corrigée ! +{xp} XP",
+                mistakes_reward: "{n} à revoir • +{xp} XP chacune",
+                review_done_body: "Erreurs corrigées : {fixed} sur {total}. Vous gagnez +{xp} XP.",
+                review_left: "Encore à revoir : {n}.",
+                review_now: "Revoir maintenant",
+                boss_needs: "Il faut {n} bonnes réponses sur {total} pour vaincre le boss.",
                 bug_cat_lbl: "Catégorie",
                 bug_cat_ui: "Bug d’interface",
                 bug_cat_key: "Bug de raccourci / clavier",
@@ -1866,14 +1907,18 @@
             });
         }
 
+        // Worth more than any single lesson question (the best one pays 22.5 XP)
+        const XP_PER_FIXED_MISTAKE = 25;
+        const MAX_REVIEW_QUESTIONS = 10;
+        const BOSS_PASS_RATE = 0.8;
+
         function startMistakesReview() {
             if (state.mistakes.length === 0) return;
             playSfx('click');
             launchLessonSession({
                 id: 'mistakes_review',
-                xp: 20,
                 title: { ro: 'Rezolvare Greșeli', en: 'Review Mistakes', de: 'Fehler üben', fr: 'Revoir les Erreurs' },
-                steps: state.mistakes.map(key => STEPS_BY_KEY.get(key))
+                steps: state.mistakes.slice(0, MAX_REVIEW_QUESTIONS).map(key => STEPS_BY_KEY.get(key))
             });
         }
 
@@ -1891,11 +1936,17 @@
 
         function recordMistake(step) {
             const key = stepKey(step);
-            if (!state.mistakes.includes(key) && state.mistakes.length < 20) {
+            if (!state.mistakes.includes(key)) {
                 state.mistakes.push(key);
                 saveState();
                 updateStatsHUD();
             }
+        }
+
+        /** Takes a fixed question off the list and pays out right away, so quitting early loses nothing. */
+        function fixMistake(step) {
+            state.mistakes = state.mistakes.filter(key => key !== stepKey(step));
+            addXP(XP_PER_FIXED_MISTAKE);
         }
 
         function startDailyChallenge() {
@@ -2078,7 +2129,7 @@
             const mistakesCount = state.mistakes.length;
             const mistakesText = document.getElementById('mistakes-count-text');
             const mistakesBtn = document.getElementById('btn-mistakes-start');
-            if (mistakesText) mistakesText.textContent = t('mistakes_count', { n: mistakesCount });
+            if (mistakesText) mistakesText.textContent = t(mistakesCount ? 'mistakes_reward' : 'mistakes_count', { n: mistakesCount, xp: XP_PER_FIXED_MISTAKE });
             if (mistakesBtn) mistakesBtn.disabled = mistakesCount === 0;
 
             // Level & badges
@@ -2618,7 +2669,8 @@
         }
 
         /* ==================== 9. LESSON RUNNER ==================== */
-        let activeLesson = null, stepIndex = 0, workflowCursor = 0, workflowMisses = 0, stepCompleted = false;
+        let activeLesson = null, stepIndex = 0, workflowCursor = 0, correctCount = 0;
+        let stepCompleted = false; // answered, right or wrong: each question gets one try
         let stepButtons = []; // answers in the order they are shown
 
         function openLesson(modId, lessonId) {
@@ -2638,9 +2690,12 @@
             });
         }
 
+        const isReview = () => activeLesson?.id === 'mistakes_review';
+
         function launchLessonSession(lesson) {
             activeLesson = lesson;
             stepIndex = 0;
+            correctCount = 0;
             openDialog('lesson-modal');
             renderLessonStep();
             miniVP.cur = { ...miniVP.tgt };
@@ -2660,11 +2715,10 @@
             const total = activeLesson.steps.length;
             stepCompleted = false;
             workflowCursor = 0;
-            workflowMisses = 0;
             miniVP.prepare(step);
 
             document.getElementById('lesson-modal-title').textContent = activeLesson.title[lang] || activeLesson.title.ro;
-            document.getElementById('lesson-xp-badge').textContent = `+${activeLesson.xp} XP`;
+            document.getElementById('lesson-xp-badge').textContent = isReview() ? `${total} × ${XP_PER_FIXED_MISTAKE} XP` : `+${activeLesson.xp} XP`;
             document.getElementById('lesson-step-counter').textContent = `${stepIndex + 1} / ${total}`;
             document.getElementById('lesson-progress-bar').style.width = `${(stepIndex / total) * 100}%`;
 
@@ -2686,7 +2740,7 @@
                 : 'keycap px-5 py-4 rounded-2xl bg-[#2f2f36] hover:bg-[#3c3c46] border border-[#45454f] border-b-[#141417] text-base sm:text-lg text-white text-center';
             document.getElementById('lesson-body').innerHTML = `
                 <p id="lesson-prompt" tabindex="-1" class="text-xl sm:text-2xl font-black text-white leading-snug">${esc(fmtKey(step.prompt[lang] || step.prompt.ro))}</p>
-                ${isWorkflow ? `<p id="workflow-help" class="text-sm font-bold text-gray-300">${t('step_workflow_lbl')}</p>` : ''}
+                ${isWorkflow ? `<p class="text-sm font-bold text-gray-300">${t('step_workflow_lbl')}</p>` : ''}
                 <div class="${grid} pt-1">
                     ${stepButtons.map((ans, i) => `<button onclick="answerStep(${i})" class="${btnCls}">${esc(isMcq ? optionLabel(ans) : fmtKey(ans))}</button>`).join('')}
                 </div>
@@ -2694,8 +2748,7 @@
             document.getElementById('lesson-prompt').focus({ preventScroll: true });
         }
 
-        function renderWorkflowPills(seq, activeIdx) {
-            const reveal = workflowMisses >= 2;
+        function renderWorkflowPills(seq, activeIdx, reveal = false) {
             document.getElementById('lesson-workflow-pills').innerHTML = seq.map((cmd, idx) => {
                 const done = idx < activeIdx;
                 let cls = 'bg-[#2f2f36] border-[#42424b] text-gray-300';
@@ -2722,12 +2775,8 @@
                     else clearFeedback();
                 } else {
                     playSfx('wrong');
-                    workflowCursor = 0;
-                    workflowMisses++;
-                    miniVP.prepare(step);
-                    renderWorkflowPills(step.sequence, 0);
-                    if (workflowMisses >= 2) document.getElementById('workflow-help').textContent = t('workflow_hint');
-                    markStepWrong();
+                    renderWorkflowPills(step.sequence, workflowCursor, true);
+                    markStepWrong(answer);
                 }
             } else if (answer === step.answer) {
                 playSfx('correct');
@@ -2736,7 +2785,7 @@
                 markStepCorrect(label);
             } else {
                 playSfx('wrong');
-                markStepWrong();
+                markStepWrong(answer);
             }
         }
 
@@ -2746,25 +2795,48 @@
         }
 
         function markStepCorrect(label) {
-            stepCompleted = true;
+            const step = activeLesson.steps[stepIndex];
+            correctCount++;
+            let message = t('correct_msg');
+            if (isReview()) {
+                fixMistake(step);
+                message = t('mistake_fixed', { xp: XP_PER_FIXED_MISTAKE });
+            }
+            finishStep(null);
             document.getElementById('lesson-footer').className = 'w-full border-t-2 border-[#58cc02]/50 bg-[#1f3312] px-4 sm:px-6 py-4 sm:py-5 shrink-0 transition-colors duration-200';
             const fb = document.getElementById('lesson-feedback');
             fb.className = 'pop flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-black text-[#6fe01a] w-full sm:w-auto';
-            fb.innerHTML = `<span>✓ ${t('correct_msg')}</span><span class="font-mono text-xs px-2 py-0.5 rounded border border-[#58cc02]/40">${esc(label)}</span>`;
+            fb.innerHTML = `<span>✓ ${message}</span><span class="font-mono text-xs px-2 py-0.5 rounded border border-[#58cc02]/40">${esc(label)}</span>`;
+            announce(message);
+        }
+
+        /** One try per question: show the right answer, keep the question for Review Mistakes and move on. */
+        function markStepWrong(chosen) {
+            const step = activeLesson.steps[stepIndex];
+            recordMistake(step);
+            finishStep(chosen);
+            const answer = step.type === 'mcq' ? optionLabel(step.answer) : (step.sequence || [step.answer]).map(fmtKey).join(' → ');
+            const message = t('wrong_msg', { key: answer });
+            const note = t(isReview() ? 'mistake_kept' : 'mistake_saved');
+            document.getElementById('lesson-footer').className = 'w-full border-t-2 border-red-500/50 bg-[#3a1a1a] px-4 sm:px-6 py-4 sm:py-5 shrink-0 transition-colors duration-200';
+            const fb = document.getElementById('lesson-feedback');
+            fb.className = 'shake text-base font-black text-red-300 w-full sm:w-auto';
+            fb.innerHTML = `<div>✗ ${esc(message)}</div><div class="text-sm font-bold text-gray-200">${note}</div>`;
+            announce(`${message}. ${note}`);
+        }
+
+        /** Locks the answers, highlights right and wrong ones, and hands over to Continue. */
+        function finishStep(chosen) {
+            const step = activeLesson.steps[stepIndex];
+            stepCompleted = true;
+            document.querySelectorAll('#lesson-body button').forEach((btn, i) => {
+                btn.disabled = true;
+                if (stepButtons[i] === step.answer) btn.classList.add('answer-right');
+                else if (stepButtons[i] === chosen) btn.classList.add('answer-wrong');
+            });
             const next = document.getElementById('lesson-next-btn');
             next.disabled = false;
             next.focus();
-            announce(t('correct_msg'));
-        }
-
-        function markStepWrong() {
-            const step = activeLesson.steps[stepIndex];
-            if (activeLesson.id !== 'mistakes_review') recordMistake(step);
-            document.getElementById('lesson-footer').className = 'w-full border-t-2 border-red-500/50 bg-[#3a1a1a] px-4 sm:px-6 py-4 sm:py-5 shrink-0 transition-colors duration-200';
-            const fb = document.getElementById('lesson-feedback');
-            fb.className = 'shake flex items-center gap-3 text-base font-black text-red-300 w-full sm:w-auto';
-            fb.innerHTML = `<span>✗ ${t('wrong_msg')}</span>`;
-            announce(t('wrong_msg'));
         }
 
         function handleLessonNext() {
@@ -2776,33 +2848,49 @@
                 return;
             }
             const lesson = activeLesson; // closing the modal clears activeLesson
-            const xp = lesson.xp || 25;
+            const total = lesson.steps.length;
+            const notes = [];
+            let action = null;
             playSfx('complete');
-            addXP(xp);
-            if (lesson.id === 'daily_challenge') {
-                if (state.lastDailyDate !== localDay()) {
-                    state.streak = currentStreak() + 1;
-                    state.lastDailyDate = localDay();
-                    state.gems += 15;
-                }
-            } else if (lesson.id === 'mistakes_review') {
-                state.mistakes = [];
-                state.gems += 5;
-            } else if (lesson.modId) {
-                if (!state.bossCleared.includes(lesson.modId)) state.bossCleared.push(lesson.modId);
-                state.gems += 15;
+            if (isReview()) {
+                // The XP was already paid per fixed mistake
+                if (correctCount) state.gems += 5;
+                notes.push(t('review_done_body', { fixed: correctCount, total, xp: correctCount * XP_PER_FIXED_MISTAKE }));
+                if (state.mistakes.length) notes.push(t('review_left', { n: state.mistakes.length }));
             } else {
-                state.gems += 5;
-                if (lesson.id !== 'quick_practice' && !state.completedLessons.includes(lesson.id)) {
-                    state.completedLessons.push(lesson.id);
+                // Missed questions pay nothing here, fixing them later pays more
+                const xp = Math.round((lesson.xp || 25) * correctCount / total);
+                addXP(xp);
+                notes.push(t('lesson_done_body', { correct: correctCount, total, xp }));
+                if (lesson.id === 'daily_challenge') {
+                    if (state.lastDailyDate !== localDay()) {
+                        state.streak = currentStreak() + 1;
+                        state.lastDailyDate = localDay();
+                        state.gems += 15;
+                    }
+                } else if (lesson.modId) {
+                    const needed = Math.ceil(total * BOSS_PASS_RATE);
+                    if (correctCount >= needed) {
+                        if (!state.bossCleared.includes(lesson.modId)) state.bossCleared.push(lesson.modId);
+                        state.gems += 15;
+                    } else {
+                        notes.push(t('boss_needs', { n: needed, total }));
+                    }
+                } else {
+                    state.gems += 5;
+                    if (lesson.id !== 'quick_practice' && !state.completedLessons.includes(lesson.id)) {
+                        state.completedLessons.push(lesson.id);
+                    }
                 }
+                if (correctCount < total) notes.push(t('lesson_missed', { n: total - correctCount, xp: XP_PER_FIXED_MISTAKE }));
             }
+            if (state.mistakes.length) action = { label: t('review_now'), run: startMistakesReview };
             saveState();
             updateStatsHUD();
             renderSkillTree();
             closeLessonModal();
-            launchConfetti(2200);
-            openMsgModal(t('lesson_done_title'), `${t('lesson_done_body')} (+${xp} XP)`);
+            if (correctCount) launchConfetti(2200);
+            openMsgModal(t('lesson_done_title'), notes.join(' '), action);
         }
 
         /* ==================== 10. SHORTCUT BLITZ (60s MODE) ==================== */
@@ -3116,11 +3204,15 @@
         }
 
         /* ==================== 13. MODALS & INIT ==================== */
-        function openMsgModal(title, text) {
+        /** action is an optional second button: { label, run } */
+        function openMsgModal(title, text, action = null) {
             document.getElementById('msg-title').textContent = title;
             document.getElementById('msg-text').textContent = text;
-            document.getElementById('msg-actions').innerHTML = `<button onclick="closeMsgModal(); playSfx('click');" class="btn-3d bg-[#58cc02] hover:bg-[#65e004] text-[#142600] font-black px-6 py-2.5 rounded-xl text-sm">OK</button>`;
+            document.getElementById('msg-actions').innerHTML = `
+                <button onclick="closeMsgModal(); playSfx('click');" class="btn-3d bg-[#58cc02] hover:bg-[#65e004] text-[#142600] font-black px-6 py-2.5 rounded-xl text-sm">OK</button>
+                ${action ? `<button id="msg-action-btn" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white font-black px-5 py-2.5 rounded-xl text-sm">${esc(action.label)}</button>` : ''}`;
             openDialog('msg-modal');
+            if (action) document.getElementById('msg-action-btn').onclick = () => { closeMsgModal(); action.run(); };
         }
 
         function openConfirmModal(title, text, onConfirm) {
