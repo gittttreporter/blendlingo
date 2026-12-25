@@ -366,7 +366,7 @@ test('without a graphics card the picture is the same, from every side and fast 
     });
     console.log(`worst difference ${(result.worst * 100).toFixed(2)}%, slowest picture ${result.slowest.toFixed(0)} ms`);
     expect(result).toMatchObject({ gpuUsed: true, softUsed: true });
-    expect(result.worst).toBeLessThan(0.01);
+    expect(result.worst).toBeLessThan(0.002); // sorting whole triangles instead of pixels gives 0.009
     expect(result.slowest).toBeLessThan(400);
 });
 
