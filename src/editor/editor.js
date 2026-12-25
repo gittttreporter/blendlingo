@@ -83,6 +83,10 @@ const ED_COMMANDS = {
     orbitRight: { name: 'Orbit Right', key: 'Numpad 6', view: true },
     orbitUp: { name: 'Orbit Up', key: 'Numpad 8', view: true },
     orbitDown: { name: 'Orbit Down', key: 'Numpad 2', view: true },
+    panLeft: { name: 'Pan Left', key: 'Ctrl+Numpad 4', view: true },
+    panRight: { name: 'Pan Right', key: 'Ctrl+Numpad 6', view: true },
+    panUp: { name: 'Pan Up', key: 'Ctrl+Numpad 8', view: true },
+    panDown: { name: 'Pan Down', key: 'Ctrl+Numpad 2', view: true },
     sidebar: { name: 'Sidebar', key: 'N', view: true },
     toolbar: { name: 'Toolbar', key: 'T', view: true },
     search: { name: 'Search', key: 'F3', view: true },
@@ -107,6 +111,7 @@ class Editor {
                     <canvas class="ed-2d absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
                     <div class="ed-modes absolute top-2 left-2 right-24 flex flex-wrap gap-1.5 pointer-events-none"></div>
                     <div class="ed-readout hidden absolute left-2 bottom-11 sm:bottom-9 px-2.5 py-1 rounded-lg bg-[#161618] border border-[#ea7600]/60 text-[#ffb060] text-xs font-mono font-extrabold pointer-events-none"></div>
+                    <div class="ed-nav absolute right-2 top-[94px] flex gap-1.5">${[['pan', 'hand'], ['zoom', 'zoom-in']].map(([nav, icon]) => `<button type="button" data-nav="${nav}" title="${esc(t(`ed_nav_${nav}`))}" aria-label="${esc(t(`ed_nav_${nav}`))}" class="touch-none w-9 h-9 rounded-full flex items-center justify-center bg-[#232327]/85 hover:bg-[#3b3b44] border border-[#55555e] text-gray-100 ${nav === 'pan' ? 'cursor-grab' : 'cursor-ns-resize'}">${iconHtml(icon, 'w-4 h-4')}</button>`).join('')}</div>
                     <div class="ed-panel hidden absolute right-2 top-28 w-48 max-h-[calc(100%-9.5rem)] overflow-y-auto rounded-xl bg-[#232327] border border-[#55555e] p-3 text-xs text-gray-200 shadow-xl"></div>
                     <div class="ed-menu hidden absolute z-10 min-w-[190px] max-h-full overflow-y-auto rounded-xl bg-[#1d1d20] border border-[#55555e] shadow-2xl p-1.5"></div>
                     <div class="ed-status absolute bottom-0 inset-x-0 px-3 py-1.5 bg-[#1d1d20] text-[11px] leading-snug font-bold text-gray-200 pointer-events-none"></div>
@@ -114,8 +119,8 @@ class Editor {
                 <div class="ed-tools shrink-0 flex sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-visible pb-1 [&>button]:shrink-0"></div>
             </div>`;
         const $ = name => host.querySelector(`.ed-${name}`);
-        [this.canvas, this.overlay, this.modesEl, this.readoutEl, this.panelEl, this.menuEl, this.statusEl, this.toolsEl] =
-            ['gl', '2d', 'modes', 'readout', 'panel', 'menu', 'status', 'tools'].map($);
+        [this.canvas, this.overlay, this.modesEl, this.readoutEl, this.panelEl, this.menuEl, this.statusEl, this.toolsEl, this.navEl] =
+            ['gl', '2d', 'modes', 'readout', 'panel', 'menu', 'status', 'tools', 'nav'].map($);
         this.renderer = new TriangleRenderer(this.canvas);
         this.renderer.onRestore = () => this.request();
         this.touch = window.matchMedia('(pointer: coarse)').matches;
@@ -1024,6 +1029,11 @@ class Editor {
     cmd_orbitRight() { this.turn(-1, 0); }
     cmd_orbitUp() { this.turn(0, 1); }
     cmd_orbitDown() { this.turn(0, -1); }
+    slide(dx, dy) { this.pan(dx * 40, dy * 40); this.note('pan'); }
+    cmd_panLeft() { this.slide(1, 0); }
+    cmd_panRight() { this.slide(-1, 0); }
+    cmd_panUp() { this.slide(0, 1); }
+    cmd_panDown() { this.slide(0, -1); }
 
     cmd_sidebar() { this.showPanel = !this.showPanel; this.note('sidebar'); }
     cmd_toolbar() { this.showTools = !this.showTools; this.note('toolbar'); }
@@ -1170,7 +1180,8 @@ class Editor {
         on(this.host, 'click', e => {
             const button = e.target.closest('button');
             if (!button || this.demo) return;
-            const { cmd, axis, item, cuts, color } = button.dataset;
+            const { cmd, axis, item, cuts, color, nav } = button.dataset;
+            if (nav) return; // see bindNavButtons
             if (item !== undefined) this.chooseMenu(this.menuItems()[item]);
             else if (axis) this.setAxis(axis, false);
             else if (cuts) this.setCuts(this.modal.cuts + Number(cuts));
@@ -1180,7 +1191,38 @@ class Editor {
             else if (cmd) { this.closeMenu(); this.run(cmd); }
             this.focus();
         });
+        this.bindNavButtons(on);
         on(this.panelEl, 'change', e => this.panelChange(e.target));
+    }
+
+    /** Hand and magnifier next to the axis gizmo: drag them to pan and zoom without a middle button or a second finger. */
+    bindNavButtons(on) {
+        this.navEl.querySelectorAll('button').forEach(button => {
+            const { nav } = button.dataset;
+            let last = null, moved = 0;
+            on(button, 'pointerdown', e => {
+                if (e.button || this.demo || this.modal || this.rendering) return;
+                e.preventDefault();
+                button.setPointerCapture?.(e.pointerId);
+                last = [e.clientX, e.clientY];
+                moved = 0;
+            });
+            on(button, 'pointermove', e => {
+                if (!last) return;
+                const dx = e.clientX - last[0], dy = e.clientY - last[1];
+                last = [e.clientX, e.clientY];
+                moved += Math.abs(dx) + Math.abs(dy);
+                if (nav === 'pan') this.pan(dx, dy);
+                else this.zoom(Math.exp(dy * 0.01));
+            });
+            on(button, 'pointerup', () => {
+                if (last && moved > 20) this.note(nav);
+                last = null;
+            });
+            on(button, 'pointercancel', () => { last = null; });
+            on(button, 'touchstart', e => e.preventDefault(), { passive: false });
+            on(button, 'click', () => { if (moved <= 20) this.say('ed_nav_tip'); });
+        });
     }
 
     focus() { this.canvas.focus({ preventScroll: true }); }
@@ -1379,6 +1421,9 @@ class Editor {
 
     renderPanel() {
         this.panelEl.classList.toggle('hidden', !this.showPanel || this.rendering);
+        this.navEl.classList.toggle('hidden', this.rendering);
+        this.navEl.classList.toggle('right-2', !this.showPanel);
+        this.navEl.classList.toggle('right-[13rem]', this.showPanel); // left of the sidebar
         if (!this.showPanel) return;
         const o = this.active;
         if (!o) { this.panelEl.textContent = t('ed_need_sel'); return; }

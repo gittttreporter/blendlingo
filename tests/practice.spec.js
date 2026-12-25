@@ -47,6 +47,33 @@ test('wrong tries are free: undo, start over and Esc never end the task', async 
     await expect(page.locator('#lesson-next-btn')).toBeEnabled();
 });
 
+test('the navigation lesson can be done with only the left mouse button', async ({ openApp }) => {
+    const page = await openApp();
+    await startLesson(page, 'm1_p');
+    const drag = async (selector, dx, dy) => {
+        const box = await page.locator(`#lesson-editor ${selector}`).boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + dx, y + dy, { steps: 5 });
+        await page.mouse.up();
+    };
+    await drag('.ed-gl', 120, 20);
+    expect(await goalsDone(page)).toBe(1);
+    await page.click('#task-hint-btn');
+    await expect(page.locator('#task-hint')).toContainText('drag the hand icon');
+    await page.click('[data-nav="pan"]');
+    await expect(page.locator('.ed-status')).toHaveText('Hold the button and drag.');
+    expect(await goalsDone(page)).toBe(1);
+    const target = await page.evaluate(() => taskEditor.view.target);
+    await drag('[data-nav="pan"]', -80, 20);
+    expect(await goalsDone(page)).toBe(2);
+    expect(await page.evaluate(() => taskEditor.view.target)).not.toEqual(target);
+    const dist = await page.evaluate(() => taskEditor.view.dist);
+    await drag('[data-nav="zoom"]', 0, -60);
+    expect(await page.evaluate(() => taskEditor.view.dist)).toBeLessThan(dist * 0.7);
+    await expect(page.locator('#lesson-feedback')).toContainText('you did it in 3D');
+});
+
 test('hint shows the keys for the current goal', async ({ openApp }) => {
     const page = await openApp();
     await startLesson(page, 'm2_p');

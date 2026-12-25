@@ -62,32 +62,59 @@ class TriangleRenderer {
         }
     }
 
-    /** Fallback: paints from far to near instead of using a depth buffer. */
+    /** Fallback without a graphics card: fills the pixels one by one, with the same depth rules as WebGL. */
     render2D(batches, width, height, dpr, background) {
         const { ctx } = this, S = TriangleRenderer.STRIDE;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = `rgb(${background.map(v => v * 255).join()})`;
-        ctx.fillRect(0, 0, width, height);
-        const paint = ({ data, i, solid }) => {
-            const [r, g, b, a] = [3, 4, 5, 6].map(k => (data[i + k] + data[i + S + k] + data[i + 2 * S + k]) / 3);
-            ctx.fillStyle = ctx.strokeStyle = `rgba(${r * 255 | 0},${g * 255 | 0},${b * 255 | 0},${a})`;
-            ctx.beginPath();
-            ctx.moveTo(data[i], data[i + 1]);
-            ctx.lineTo(data[i + S], data[i + S + 1]);
-            ctx.lineTo(data[i + 2 * S], data[i + 2 * S + 1]);
-            ctx.closePath();
-            ctx.fill();
-            if (solid) { ctx.lineWidth = 0.6; ctx.stroke(); } // closes hairline gaps
-        };
-        const pending = [];
+        const fine = width * height * 4 < 2.6e6 ? 2 : 1; // twice the resolution, scaled down for smooth edges
+        const W = Math.max(1, Math.round(width * fine)), H = Math.max(1, Math.round(height * fine));
+        if (this.buffer?.width !== W || this.buffer?.height !== H) {
+            this.buffer = Object.assign(document.createElement('canvas'), { width: W, height: H });
+            this.image = this.buffer.getContext('2d').createImageData(W, H);
+            this.depths = new Float32Array(W * H);
+        }
+        const px = this.image.data, depths = this.depths, bg = background.map(v => Math.round(v * 255));
+        new Uint32Array(px.buffer).fill((255 << 24 | bg[2] << 16 | bg[1] << 8 | bg[0]) >>> 0);
+        depths.fill(1);
         for (const { data, depth, write } of batches) {
             for (let i = 0; i < data.length; i += 3 * S) {
-                const item = { data, i, solid: write, z: (data[i + 2] + data[i + S + 2] + data[i + 2 * S + 2]) / 3 };
-                if (depth) pending.push(item);
-                else { pending.sort((p, q) => q.z - p.z).splice(0).forEach(paint); paint(item); }
+                const ax = data[i] * fine, ay = data[i + 1] * fine;
+                const bx = data[i + S] * fine, by = data[i + S + 1] * fine, cx = data[i + 2 * S] * fine, cy = data[i + 2 * S + 1] * fine;
+                const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+                if (!area) continue;
+                // z and colour change evenly across the triangle: value = start + x * perX + y * perY
+                const start = [], perX = [], perY = [];
+                for (let k = 0; k < 5; k++) {
+                    const a = data[i + 2 + k], b = data[i + S + 2 + k] - a, c = data[i + 2 * S + 2 + k] - a;
+                    perX[k] = (b * (cy - ay) - c * (by - ay)) / area;
+                    perY[k] = (c * (bx - ax) - b * (cx - ax)) / area;
+                    start[k] = a - ax * perX[k] - ay * perY[k];
+                }
+                const top = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), bottom = Math.min(H, Math.ceil(Math.max(ay, by, cy) - 0.5));
+                for (let y = top; y < bottom; y++) {
+                    const yc = y + 0.5;
+                    let from = Infinity, to = -Infinity;
+                    const cross = (x0, y0, x1, y1) => {
+                        if ((y0 <= yc) === (y1 <= yc)) return;
+                        const x = x0 + (yc - y0) / (y1 - y0) * (x1 - x0);
+                        if (x < from) from = x;
+                        if (x > to) to = x;
+                    };
+                    cross(ax, ay, bx, by); cross(bx, by, cx, cy); cross(cx, cy, ax, ay);
+                    const end = Math.min(W, Math.ceil(to - 0.5));
+                    for (let x = Math.max(0, Math.ceil(from - 0.5)); x < end; x++) {
+                        const xc = x + 0.5, at = y * W + x, z = Math.fround(start[0] + xc * perX[0] + yc * perY[0]);
+                        if (z < 0 || z > 1 || (depth && z > depths[at])) continue;
+                        if (depth && write) depths[at] = z;
+                        const alpha = start[4] + xc * perX[4] + yc * perY[4], o = at * 4;
+                        for (let k = 0; k < 3; k++) px[o + k] = (start[k + 1] + xc * perX[k + 1] + yc * perY[k + 1]) * 255 * alpha + px[o + k] * (1 - alpha);
+                    }
+                }
             }
         }
-        pending.sort((p, q) => q.z - p.z).forEach(paint);
+        this.buffer.getContext('2d').putImageData(this.image, 0, 0);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(this.buffer, 0, 0, this.canvas.width, this.canvas.height);
     }
 
     dispose() {

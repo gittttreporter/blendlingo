@@ -334,6 +334,51 @@ for (const gpu of [true, false]) {
     });
 }
 
+test('without a graphics card the picture is the same, from every side and fast enough', async ({ openApp }) => {
+    const { page } = await sandbox(openApp);
+    const result = await page.evaluate(async () => {
+        const make = noGpu => {
+            const host = document.body.appendChild(Object.assign(document.createElement('div'), { style: 'position:fixed;inset:0;width:900px;height:600px' }));
+            const original = HTMLCanvasElement.prototype.getContext;
+            if (noGpu) HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type.startsWith('webgl') ? null : original.call(this, type, ...rest); };
+            const ed = new Editor(host, { scene: { objects: [{ type: 'cube' }, { type: 'torus', loc: [2.4, 0, 0] }, { type: 'cone', loc: [-0.5, 2, 0.6], rot: [40, 0, 0] }] } });
+            HTMLCanvasElement.prototype.getContext = original;
+            return ed;
+        };
+        const gpu = make(false), soft = make(true), pixels = ed => {
+            ed.draw();
+            const c = Object.assign(document.createElement('canvas'), { width: 450, height: 250 }).getContext('2d');
+            c.drawImage(ed.canvas, 0, 0, 450, 250);
+            return c.getImageData(0, 0, 450, 250).data;
+        };
+        const different = [];
+        let slowest = 0;
+        for (let i = 0; i < 12; i++) {
+            [gpu, soft].forEach(ed => { ed.view.yaw = i * 0.55; ed.view.pitch = Math.sin(i) * 0.9; });
+            const a = pixels(gpu), start = performance.now(), b = pixels(soft);
+            slowest = Math.max(slowest, performance.now() - start);
+            let n = 0;
+            for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 90) n++;
+            different.push(n / (a.length / 4));
+        }
+        [gpu, soft].forEach(ed => { const { host } = ed; ed.destroy(); host.remove(); });
+        return { gpuUsed: !!gpu.renderer.gl, softUsed: !soft.renderer.gl, worst: Math.max(...different), slowest };
+    });
+    console.log(`worst difference ${(result.worst * 100).toFixed(2)}%, slowest picture ${result.slowest.toFixed(0)} ms`);
+    expect(result).toMatchObject({ gpuUsed: true, softUsed: true });
+    expect(result.worst).toBeLessThan(0.01);
+    expect(result.slowest).toBeLessThan(400);
+});
+
+test('Ctrl + numpad pans, and the sidebar does not cover the pan and zoom buttons', async ({ openApp }) => {
+    const { page, get, does } = await sandbox(openApp);
+    await does('Ctrl+Numpad 4');
+    expect(await get(() => [sandboxEditor.log.at(-1).op, Mesh.len(sandboxEditor.view.target) > 0.2])).toEqual(['pan', true]);
+    await does('N');
+    const nav = await page.locator('#sandbox-editor .ed-nav').boundingBox(), panel = await page.locator('#sandbox-editor .ed-panel').boundingBox();
+    expect(nav.x + nav.width).toBeLessThanOrEqual(panel.x);
+});
+
 test('nothing is redrawn while nothing changes', async ({ openApp }) => {
     const { page, get } = await sandbox(openApp);
     await page.waitForTimeout(400);

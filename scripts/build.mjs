@@ -8,7 +8,7 @@ const lucide = require('lucide');
 const lucideVersion = require('lucide/package.json').version;
 
 // Icons whose names are only chosen in JavaScript
-const EXTRA_ICONS = ['volume-x', 'volume-2', 'check', 'refresh-cw', 'flame', 'lock', 'trophy', 'swords'];
+const EXTRA_ICONS = ['volume-x', 'volume-2', 'check', 'refresh-cw', 'flame', 'lock', 'trophy', 'swords', 'hand', 'zoom-in'];
 
 const fill = (html, marker, value) => {
     if (!html.includes(marker)) throw new Error(`Marker not found in src/index.html: ${marker}`);

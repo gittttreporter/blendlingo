@@ -801,6 +801,12 @@
                 key_touch_orbit: "trage cu un deget",
                 key_touch_pan: "trage cu două degete",
                 key_touch_zoom: "depărtează două degete",
+                ed_nav_pan: "Mută vederea: ține apăsat și trage",
+                ed_nav_zoom: "Zoom: ține apăsat și trage în sus sau în jos",
+                ed_nav_tip: "Ține butonul apăsat și trage.",
+                key_or_orbit: "sau trage cu butonul stâng",
+                key_or_pan: "sau trage de mâna din dreapta sus",
+                key_or_zoom: "sau trage de lupa din dreapta sus",
                 blitz_new_record: "RECORD NOU!",
                 blitz_expected: "Corect era: {key}",
                 blitz_streak: "Serie {n}",
@@ -944,6 +950,12 @@
                 key_touch_orbit: "drag with one finger",
                 key_touch_pan: "drag with two fingers",
                 key_touch_zoom: "spread two fingers",
+                ed_nav_pan: "Move the view: hold and drag",
+                ed_nav_zoom: "Zoom: hold and drag up or down",
+                ed_nav_tip: "Hold the button and drag.",
+                key_or_orbit: "or drag with the left button",
+                key_or_pan: "or drag the hand icon, top right",
+                key_or_zoom: "or drag the magnifier, top right",
                 blitz_new_record: "NEW HIGH SCORE!",
                 blitz_expected: "Expected: {key}",
                 blitz_streak: "Streak {n}",
@@ -1087,6 +1099,12 @@
                 key_touch_orbit: "mit einem Finger ziehen",
                 key_touch_pan: "mit zwei Fingern ziehen",
                 key_touch_zoom: "zwei Finger spreizen",
+                ed_nav_pan: "Ansicht verschieben: halten und ziehen",
+                ed_nav_zoom: "Zoom: halten und nach oben oder unten ziehen",
+                ed_nav_tip: "Halte die Taste gedrückt und ziehe.",
+                key_or_orbit: "oder mit der linken Taste ziehen",
+                key_or_pan: "oder am Hand-Symbol oben rechts ziehen",
+                key_or_zoom: "oder an der Lupe oben rechts ziehen",
                 blitz_new_record: "NEUER REKORD!",
                 blitz_expected: "Richtig wäre: {key}",
                 blitz_streak: "Serie {n}",
@@ -1230,6 +1248,12 @@
                 key_touch_orbit: "glisser avec un doigt",
                 key_touch_pan: "glisser avec deux doigts",
                 key_touch_zoom: "écarter deux doigts",
+                ed_nav_pan: "Déplacer la vue : maintenir et glisser",
+                ed_nav_zoom: "Zoom : maintenir et glisser vers le haut ou le bas",
+                ed_nav_tip: "Maintenez le bouton et glissez.",
+                key_or_orbit: "ou glissez avec le bouton gauche",
+                key_or_pan: "ou glissez l’icône main en haut à droite",
+                key_or_zoom: "ou glissez la loupe en haut à droite",
                 blitz_new_record: "NOUVEAU RECORD !",
                 blitz_expected: "Réponse : {key}",
                 blitz_streak: "Série {n}",
@@ -2938,7 +2962,9 @@
             tokens.forEach(token => {
                 if (typeof token !== 'string') {
                     out.push(token.menu || (token.pick ? (token.extend ? `Shift+${t('key_click')}` : t('key_click')) : token.color ? t('key_color')
-                        : token.orbit ? t(touch ? 'key_touch_orbit' : 'key_mmb') : token.pan ? (touch ? t('key_touch_pan') : `Shift + ${t('key_mmb')}`) : t(touch ? 'key_touch_zoom' : 'key_wheel')));
+                        : token.orbit ? (touch ? t('key_touch_orbit') : `${t('key_mmb')} (${t('key_or_orbit')})`)
+                        : token.pan ? `${touch ? t('key_touch_pan') : `Shift + ${t('key_mmb')}`} (${t('key_or_pan')})`
+                        : `${t(touch ? 'key_touch_zoom' : 'key_wheel')} (${t('key_or_zoom')})`));
                 } else if (/^[\d.-]$/.test(token) && out.typing) out[out.length - 1] += token;
                 else out.push(token === 'RMB' ? t('key_rmb') : fmtKey(token));
                 out.typing = /^[\d.-]$/.test(token);
