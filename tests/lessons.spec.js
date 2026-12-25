@@ -1,7 +1,7 @@
 import { test, expect, answerRight, day, getState, lessonIds, play, startLesson } from './app.js';
 
 test('every lesson can be finished by clicking', async ({ openApp }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     const page = await openApp();
     for (const id of await lessonIds(page)) {
         await startLesson(page, id);
@@ -11,7 +11,7 @@ test('every lesson can be finished by clicking', async ({ openApp }) => {
         await expect(page.locator('#lesson-modal')).toBeHidden();
         await page.keyboard.press('Escape');
     }
-    await expect(page.locator('#tree-progress-text')).toHaveText('18 / 18');
+    await expect(page.locator('#tree-progress-text')).toHaveText('24 / 24');
     await expect(page.locator('#continue-btn')).toBeHidden();
 });
 
@@ -33,6 +33,7 @@ test('answers are shuffled and workflows do not give away the order', async ({ o
         for (let round = 0; round < 20; round++) for (const lesson of ALL_LESSONS) {
             activeLesson = lesson;
             lesson.steps.forEach((step, i) => {
+                if (step.type === 'task') return;
                 stepIndex = i;
                 renderLessonStep();
                 if (step.type === 'shortcut') { shortcuts++; if (stepButtons[0] === step.answer) first++; }

@@ -453,37 +453,25 @@
         </section>
 
         <!-- ==================== TAB 4: SANDBOX 3D ==================== -->
-        <section id="tab-sandbox" class="hidden space-y-4">
-            <div class="bg-[#232327] border border-[#3b3b42] rounded-3xl p-4 sm:p-6 space-y-4 shadow-xl">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div>
-                        <h1 class="text-2xl font-black text-white flex items-center gap-2">
+        <section id="tab-sandbox" class="hidden">
+            <!-- Fills the screen between the header and the bottom navigation -->
+            <div class="flex flex-col gap-3 h-[calc(100dvh-10.75rem)] lg:h-[calc(100dvh-7rem)] bg-[#232327] border border-[#3b3b42] rounded-3xl p-3 sm:p-4 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h1 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
                             <i data-lucide="cuboid" class="w-6 h-6 text-[#ce82ff]"></i>
-                            <span data-i18n="sandbox_title">Sandbox 3D Interactiv</span>
+                            <span data-i18n="sandbox_title"></span>
                         </h1>
-                        <p class="text-xs sm:text-sm text-gray-400" data-i18n="sandbox_desc">Trage cu mouse-ul/degetul pentru orbit. Folosește G, R, S, E și axele X, Y, Z sau butoanele rapide.</p>
+                        <p class="hidden sm:block text-sm text-gray-300" data-i18n="sandbox_desc"></p>
                     </div>
-                    <div id="sandbox-hud" class="font-mono text-xs font-extrabold px-3.5 py-2 rounded-xl bg-[#161618] border border-[#3b3b42] text-[#ff8800]">
-                        Op: SELECT • Axis: NONE
-                    </div>
-                </div>
-                <div class="relative w-full h-[380px] sm:h-[460px] bg-[#121215] border border-[#3b3b42] rounded-2xl overflow-hidden select-none shadow-inner shadow-black/50">
-                    <canvas id="sandbox-canvas" role="img" data-i18n-aria="sandbox_title" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="sandboxSetOp('G'); playSfx('click');" class="btn-3d px-3.5 py-2 rounded-xl bg-[#2f2f36] hover:bg-[#3c3c46] border border-[#42424b] text-xs font-mono font-extrabold text-white">G • Grab</button>
-                        <button onclick="sandboxSetOp('R'); playSfx('click');" class="btn-3d px-3.5 py-2 rounded-xl bg-[#2f2f36] hover:bg-[#3c3c46] border border-[#42424b] text-xs font-mono font-extrabold text-white">R • Rotate</button>
-                        <button onclick="sandboxSetOp('S'); playSfx('click');" class="btn-3d px-3.5 py-2 rounded-xl bg-[#2f2f36] hover:bg-[#3c3c46] border border-[#42424b] text-xs font-mono font-extrabold text-white">S • Scale</button>
-                        <button onclick="sandboxSetOp('E'); playSfx('click');" class="btn-3d px-3.5 py-2 rounded-xl bg-[#2f2f36] hover:bg-[#3c3c46] border border-[#42424b] text-xs font-mono font-extrabold text-[#58cc02]">E • Extrude</button>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="sandboxSetAxis('X'); playSfx('click');" class="btn-3d px-3 py-2 rounded-xl bg-[#2f2f36] hover:bg-red-500/20 border border-[#42424b] text-xs font-mono font-extrabold text-red-400">X</button>
-                        <button onclick="sandboxSetAxis('Y'); playSfx('click');" class="btn-3d px-3 py-2 rounded-xl bg-[#2f2f36] hover:bg-green-500/20 border border-[#42424b] text-xs font-mono font-extrabold text-green-400">Y</button>
-                        <button onclick="sandboxSetAxis('Z'); playSfx('click');" class="btn-3d px-3 py-2 rounded-xl bg-[#2f2f36] hover:bg-blue-500/20 border border-[#42424b] text-xs font-mono font-extrabold text-blue-400">Z</button>
-                        <button onclick="sandboxReset(); playSfx('click');" class="btn-3d px-3.5 py-2 rounded-xl bg-[#ea7600] hover:bg-[#ff8800] text-[#1f0f00] text-xs font-mono font-extrabold" data-i18n="reset_cube"></button>
+                    <div class="flex gap-2">
+                        <button onclick="newSandboxScene()" class="btn-3d px-3.5 h-11 rounded-xl bg-[#2f2f36] hover:bg-[#3c3c46] border border-[#42424b] text-xs font-extrabold text-white" data-i18n="ed_new"></button>
+                        <button onclick="exportSandboxObj()" class="btn-3d px-3.5 h-11 rounded-xl bg-[#2f2f36] hover:bg-[#3c3c46] border border-[#42424b] text-xs font-extrabold text-blue-300 flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i><span data-i18n="ed_export"></span>
+                        </button>
                     </div>
                 </div>
+                <div id="sandbox-editor" class="flex-1 min-h-[300px]"></div>
             </div>
         </section>
     </main>
@@ -527,8 +515,8 @@
         </header>
 
         <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 flex flex-col items-center">
-            <div class="w-full max-w-2xl space-y-5 my-auto">
-                <div class="flex items-center justify-between gap-2">
+            <div id="lesson-content" class="w-full max-w-2xl space-y-5 my-auto">
+                <div id="lesson-title-row" class="flex items-center justify-between gap-2">
                     <h3 id="lesson-modal-title" class="text-lg sm:text-xl font-black text-white">Lesson Title</h3>
                     <span id="lesson-xp-badge" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#ffc800]/15 text-[#ffc800] border border-[#ffc800]/30">+30 XP</span>
                 </div>
@@ -695,6 +683,7 @@
     <canvas id="confetti-canvas" class="fixed inset-0 z-[70] pointer-events-none hidden"></canvas>
 
     <script>
+/*__EDITOR__*/
         /* ==================== 1. TRANSLATIONS (EN, RO, DE, FR) ==================== */
         const I18N = {
             ro: {
@@ -723,7 +712,7 @@
                 dict_desc: 'Caută rapid comenzi, modificatori, sculpt brushes și animație.',
                 dict_search_ph: 'Caută comandă sau tastă (ex: Ctrl+2, Sculpt, Keyframe)...',
                 sandbox_title: 'Sandbox 3D Interactiv',
-                sandbox_desc: 'Trage cu mouse-ul/degetul pentru orbit. Folosește G, R, S, E și axele X, Y, Z sau butoanele rapide.',
+                sandbox_desc: "Un mic editor 3D cu scurtăturile din Blender. Scena se salvează singură.",
                 continue_btn: 'Continuă',
                 unlimited_lbl: 'Fără limite',
                 optional_lbl: 'Opțional',
@@ -776,7 +765,42 @@
                 cat_Shading: "Shading",
                 cat_Animation: "Animație",
                 dict_empty: "Nicio comandă găsită.",
-                reset_cube: "Resetează cubul",
+                ed_new: "Scenă nouă",
+                ed_export: "Exportă .obj",
+                ed_confirm: "Confirmă",
+                ed_idle: "Click: selectează · Buton mijloc: rotire · Shift + buton mijloc: mutare · Rotiță: zoom · Click dreapta: meniu · F3: căutare",
+                ed_idle_touch: "Atinge: selectează · Un deget: rotire · Două degete: zoom și mutare",
+                ed_modal: "Mișcă mouse-ul sau scrie un număr · X / Y / Z: axă · Ctrl: în trepte · Click / Enter: confirmă · Click dreapta / Esc: anulează",
+                ed_amount: "Mișcă mouse-ul sau scrie un număr · Click / Enter: confirmă · Click dreapta / Esc: anulează",
+                ed_modal_touch: "Trage cu degetul pe ecran, alege o axă, apoi confirmă.",
+                ed_loop_pick: "Arată o muchie și dă click · Rotiță: numărul de tăieturi · Esc: anulează",
+                ed_loop_touch: "Atinge o muchie. Cu − și + alegi câte tăieturi.",
+                ed_box: "Trage un dreptunghi peste ce vrei să selectezi · Esc: anulează",
+                ed_render: "Rezultatul randării · Click sau Esc: înapoi",
+                ed_demo: "Uite cum se face...",
+                ed_need_sel: "Selectează mai întâi ceva.",
+                ed_need_two: "Selectează cel puțin două obiecte (Shift + click).",
+                ed_need_face: "Selectează mai întâi o față, dar nu tot obiectul.",
+                ed_need_edge: "Selectează mai întâi o muchie.",
+                ed_need_fill: "Selectează marginile unei găuri.",
+                ed_need_quad: "Arată o muchie dintre fețe cu 4 laturi.",
+                ed_need_edit: "Merge doar în Edit Mode. Apasă Tab.",
+                ed_need_object: "Merge doar în Object Mode. Apasă Tab.",
+                ed_no_undo: "Nu mai e nimic de anulat.",
+                ed_merged: "Vârfuri eliminate: {n}",
+                task_hint: "Indiciu",
+                task_restart: "Reia sarcina",
+                task_solution: "Arată soluția",
+                task_done: "Bravo, ai făcut-o în 3D!",
+                task_solution_is: "Soluția: {key}",
+                key_click: "click",
+                key_rmb: "click dreapta",
+                key_mmb: "buton mijloc + trage",
+                key_wheel: "rotiță",
+                key_color: "o culoare",
+                key_touch_orbit: "trage cu un deget",
+                key_touch_pan: "trage cu două degete",
+                key_touch_zoom: "depărtează două degete",
                 blitz_new_record: "RECORD NOU!",
                 blitz_expected: "Corect era: {key}",
                 blitz_streak: "Serie {n}",
@@ -831,7 +855,7 @@
                 dict_desc: 'Search commands, modifiers, sculpt brushes, and animation shortcuts.',
                 dict_search_ph: 'Search command or key (e.g., Ctrl+2, Sculpt, Keyframe)...',
                 sandbox_title: 'Interactive 3D Sandbox',
-                sandbox_desc: 'Drag with mouse/touch to orbit. Use G, R, S, E and X, Y, Z axes or quick action buttons.',
+                sandbox_desc: "A small 3D editor with Blender’s shortcuts. Your scene is saved automatically.",
                 continue_btn: 'Continue',
                 unlimited_lbl: 'Unlimited',
                 optional_lbl: 'Optional',
@@ -884,7 +908,42 @@
                 cat_Shading: "Shading",
                 cat_Animation: "Animation",
                 dict_empty: "No shortcuts found.",
-                reset_cube: "Reset cube",
+                ed_new: "New scene",
+                ed_export: "Export .obj",
+                ed_confirm: "Confirm",
+                ed_idle: "Click: select · Middle button: orbit · Shift + middle button: pan · Wheel: zoom · Right-click: menu · F3: search",
+                ed_idle_touch: "Tap: select · One finger: orbit · Two fingers: zoom and pan",
+                ed_modal: "Move the mouse or type a number · X / Y / Z: axis · Ctrl: in steps · Click / Enter: confirm · Right-click / Esc: cancel",
+                ed_amount: "Move the mouse or type a number · Click / Enter: confirm · Right-click / Esc: cancel",
+                ed_modal_touch: "Drag on the view, pick an axis, then confirm.",
+                ed_loop_pick: "Point at an edge and click · Wheel: number of cuts · Esc: cancel",
+                ed_loop_touch: "Tap an edge. Use − and + for the number of cuts.",
+                ed_box: "Drag a box around what you want to select · Esc: cancel",
+                ed_render: "Render result · Click or Esc: back",
+                ed_demo: "Watch how it’s done...",
+                ed_need_sel: "Select something first.",
+                ed_need_two: "Select at least two objects (Shift + click).",
+                ed_need_face: "Select a face first, but not the whole object.",
+                ed_need_edge: "Select an edge first.",
+                ed_need_fill: "Select the border of a hole.",
+                ed_need_quad: "Point at an edge between four-sided faces.",
+                ed_need_edit: "Only works in Edit Mode. Press Tab.",
+                ed_need_object: "Only works in Object Mode. Press Tab.",
+                ed_no_undo: "Nothing left to undo.",
+                ed_merged: "Vertices removed: {n}",
+                task_hint: "Hint",
+                task_restart: "Start over",
+                task_solution: "Show solution",
+                task_done: "Well done, you did it in 3D!",
+                task_solution_is: "Solution: {key}",
+                key_click: "click",
+                key_rmb: "right-click",
+                key_mmb: "middle button + drag",
+                key_wheel: "wheel",
+                key_color: "a colour",
+                key_touch_orbit: "drag with one finger",
+                key_touch_pan: "drag with two fingers",
+                key_touch_zoom: "spread two fingers",
                 blitz_new_record: "NEW HIGH SCORE!",
                 blitz_expected: "Expected: {key}",
                 blitz_streak: "Streak {n}",
@@ -939,7 +998,7 @@
                 dict_desc: 'Suche Befehle, Modifikatoren, Sculpt-Pinsel und Animation.',
                 dict_search_ph: 'Befehl oder Taste suchen (z.B. Ctrl+2, Sculpt, Keyframe)...',
                 sandbox_title: 'Interaktive 3D-Sandbox',
-                sandbox_desc: 'Ziehen zum Orbitieren. Nutze G, R, S, E und X, Y, Z oder die Schnellbuttons.',
+                sandbox_desc: "Ein kleiner 3D-Editor mit den Shortcuts von Blender. Deine Szene wird automatisch gespeichert.",
                 continue_btn: 'Weiter',
                 unlimited_lbl: 'Unbegrenzt',
                 optional_lbl: 'Optional',
@@ -992,7 +1051,42 @@
                 cat_Shading: "Shading",
                 cat_Animation: "Animation",
                 dict_empty: "Keine Shortcuts gefunden.",
-                reset_cube: "Würfel zurücksetzen",
+                ed_new: "Neue Szene",
+                ed_export: ".obj exportieren",
+                ed_confirm: "Bestätigen",
+                ed_idle: "Klick: auswählen · Mittlere Taste: drehen · Shift + mittlere Taste: verschieben · Mausrad: Zoom · Rechtsklick: Menü · F3: Suche",
+                ed_idle_touch: "Tippen: auswählen · Ein Finger: drehen · Zwei Finger: Zoom und verschieben",
+                ed_modal: "Maus bewegen oder Zahl tippen · X / Y / Z: Achse · Strg: in Schritten · Klick / Enter: bestätigen · Rechtsklick / Esc: abbrechen",
+                ed_amount: "Maus bewegen oder Zahl tippen · Klick / Enter: bestätigen · Rechtsklick / Esc: abbrechen",
+                ed_modal_touch: "Ziehe in der Ansicht, wähle eine Achse und bestätige.",
+                ed_loop_pick: "Auf eine Kante zeigen und klicken · Mausrad: Anzahl der Schnitte · Esc: abbrechen",
+                ed_loop_touch: "Tippe auf eine Kante. Mit − und + wählst du die Anzahl der Schnitte.",
+                ed_box: "Ziehe einen Rahmen um deine Auswahl · Esc: abbrechen",
+                ed_render: "Render-Ergebnis · Klick oder Esc: zurück",
+                ed_demo: "So wird’s gemacht...",
+                ed_need_sel: "Wähle zuerst etwas aus.",
+                ed_need_two: "Wähle mindestens zwei Objekte aus (Shift + Klick).",
+                ed_need_face: "Wähle zuerst eine Fläche aus, aber nicht das ganze Objekt.",
+                ed_need_edge: "Wähle zuerst eine Kante aus.",
+                ed_need_fill: "Wähle den Rand eines Lochs aus.",
+                ed_need_quad: "Zeige auf eine Kante zwischen viereckigen Flächen.",
+                ed_need_edit: "Geht nur im Edit Mode. Drücke Tab.",
+                ed_need_object: "Geht nur im Object Mode. Drücke Tab.",
+                ed_no_undo: "Nichts mehr rückgängig zu machen.",
+                ed_merged: "Entfernte Vertices: {n}",
+                task_hint: "Tipp",
+                task_restart: "Neu starten",
+                task_solution: "Lösung zeigen",
+                task_done: "Super, du hast es in 3D geschafft!",
+                task_solution_is: "Lösung: {key}",
+                key_click: "Klick",
+                key_rmb: "Rechtsklick",
+                key_mmb: "mittlere Taste + ziehen",
+                key_wheel: "Mausrad",
+                key_color: "eine Farbe",
+                key_touch_orbit: "mit einem Finger ziehen",
+                key_touch_pan: "mit zwei Fingern ziehen",
+                key_touch_zoom: "zwei Finger spreizen",
                 blitz_new_record: "NEUER REKORD!",
                 blitz_expected: "Richtig wäre: {key}",
                 blitz_streak: "Serie {n}",
@@ -1047,7 +1141,7 @@
                 dict_desc: 'Recherchez commandes, modificateurs, pinceaux Sculpt et animation.',
                 dict_search_ph: 'Rechercher commande ou touche (ex : Ctrl+2, Sculpt, Keyframe)...',
                 sandbox_title: 'Sandbox 3D Interactif',
-                sandbox_desc: 'Glissez pour orbiter. Utilisez G, R, S, E et axes X, Y, Z ou les boutons rapides.',
+                sandbox_desc: "Un petit éditeur 3D avec les raccourcis de Blender. Votre scène est enregistrée automatiquement.",
                 continue_btn: 'Continuer',
                 unlimited_lbl: 'Illimité',
                 optional_lbl: 'Optionnel',
@@ -1100,7 +1194,42 @@
                 cat_Shading: "Shading",
                 cat_Animation: "Animation",
                 dict_empty: "Aucun raccourci trouvé.",
-                reset_cube: "Réinitialiser le cube",
+                ed_new: "Nouvelle scène",
+                ed_export: "Exporter .obj",
+                ed_confirm: "Confirmer",
+                ed_idle: "Clic : sélection · Bouton central : orbite · Shift + bouton central : déplacer · Molette : zoom · Clic droit : menu · F3 : recherche",
+                ed_idle_touch: "Toucher : sélection · Un doigt : orbite · Deux doigts : zoom et déplacement",
+                ed_modal: "Bougez la souris ou tapez un nombre · X / Y / Z : axe · Ctrl : par paliers · Clic / Entrée : confirmer · Clic droit / Échap : annuler",
+                ed_amount: "Bougez la souris ou tapez un nombre · Clic / Entrée : confirmer · Clic droit / Échap : annuler",
+                ed_modal_touch: "Glissez dans la vue, choisissez un axe, puis confirmez.",
+                ed_loop_pick: "Pointez une arête et cliquez · Molette : nombre de coupes · Échap : annuler",
+                ed_loop_touch: "Touchez une arête. − et + changent le nombre de coupes.",
+                ed_box: "Tracez un cadre autour de la sélection · Échap : annuler",
+                ed_render: "Résultat du rendu · Clic ou Échap : retour",
+                ed_demo: "Regardez comment faire...",
+                ed_need_sel: "Sélectionnez d’abord quelque chose.",
+                ed_need_two: "Sélectionnez au moins deux objets (Shift + clic).",
+                ed_need_face: "Sélectionnez d’abord une face, mais pas tout l’objet.",
+                ed_need_edge: "Sélectionnez d’abord une arête.",
+                ed_need_fill: "Sélectionnez le bord d’un trou.",
+                ed_need_quad: "Pointez une arête entre des faces à 4 côtés.",
+                ed_need_edit: "Seulement en Edit Mode. Appuyez sur Tab.",
+                ed_need_object: "Seulement en Object Mode. Appuyez sur Tab.",
+                ed_no_undo: "Plus rien à annuler.",
+                ed_merged: "Sommets supprimés : {n}",
+                task_hint: "Indice",
+                task_restart: "Recommencer",
+                task_solution: "Voir la solution",
+                task_done: "Bravo, vous l’avez fait en 3D !",
+                task_solution_is: "Solution : {key}",
+                key_click: "clic",
+                key_rmb: "clic droit",
+                key_mmb: "bouton central + glisser",
+                key_wheel: "molette",
+                key_color: "une couleur",
+                key_touch_orbit: "glisser avec un doigt",
+                key_touch_pan: "glisser avec deux doigts",
+                key_touch_zoom: "écarter deux doigts",
                 blitz_new_record: "NOUVEAU RECORD !",
                 blitz_expected: "Réponse : {key}",
                 blitz_streak: "Série {n}",
@@ -1264,6 +1393,7 @@
             renderSkillTree();
             renderDictCategories();
             renderDictionary();
+            sandboxEditor?.refresh();
         }
 
         function openSettings() {
@@ -1642,6 +1772,8 @@
             }
         ];
 
+        MODULES.forEach(m => m.lessons.push(PRACTICE_LESSONS[m.id]));
+
         // Translated labels for multiple-choice options (the English text is the id)
         const OPTION_I18N = {
             'Middle Mouse Button (MMB)': { ro: 'Butonul din mijloc (MMB)', de: 'Mittlere Maustaste (MMB)', fr: 'Bouton central (MMB)' },
@@ -1666,7 +1798,7 @@
         const MODULE_IDS = new Set(MODULES.map(m => m.id));
 
         // The same question can appear in several lessons, so identify it by content
-        const stepKey = s => `${s.prompt?.en}|${s.answer || (s.sequence || []).join(',')}`;
+        const stepKey = s => `${s.prompt?.en}|${s.type === 'task' ? 'task' : s.answer || (s.sequence || []).join(',')}`;
         const STEPS_BY_KEY = new Map();
         ALL_LESSONS.forEach(l => l.steps.forEach(st => {
             if (!STEPS_BY_KEY.has(stepKey(st))) STEPS_BY_KEY.set(stepKey(st), st);
@@ -1681,9 +1813,9 @@
             return a;
         }
 
-        /** Picks n different questions from the given lessons. */
+        /** Picks n different questions from the given lessons, without the long projects. */
         function pickSteps(lessons, n) {
-            const unique = new Map(lessons.flatMap(l => l.steps).map(st => [stepKey(st), st]));
+            const unique = new Map(lessons.flatMap(l => l.steps).filter(st => !st.long).map(st => [stepKey(st), st]));
             return shuffle([...unique.values()]).slice(0, n);
         }
 
@@ -1859,15 +1991,18 @@
             requestAnimationFrame(frame);
         }
 
-        function exportProgress() {
-            playSfx('click');
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
+        function downloadFile(name, text, type) {
+            const url = URL.createObjectURL(new Blob([text], { type }));
             const a = document.createElement('a');
             a.href = url;
-            a.download = `blendlingo-backup-${localDay()}.json`;
+            a.download = name;
             a.click();
             URL.revokeObjectURL(url);
+        }
+
+        function exportProgress() {
+            playSfx('click');
+            downloadFile(`blendlingo-backup-${localDay()}.json`, JSON.stringify(state, null, 2), 'application/json');
         }
 
         function importProgress(event) {
@@ -2083,11 +2218,10 @@
             });
 
             window.scrollTo({ top: 0 });
-            if (tabName === 'sandbox') {
-                startSandboxLoop();
-            } else {
-                stopSandboxLoop();
-            }
+            // The editor gets as much room as the screen has
+            document.getElementById('app-main').classList.toggle('max-w-6xl', tabName !== 'sandbox');
+            document.getElementById('app-main').classList.toggle('max-w-[1700px]', tabName === 'sandbox');
+            if (tabName === 'sandbox') openSandbox();
 
             if (tabName !== 'blitz' && blitzActive) {
                 endBlitz();
@@ -2168,11 +2302,11 @@
             const masteryGrid = document.getElementById('mastery-bars-grid');
             if (masteryGrid) {
                 const cats = [
-                    { name: 'Introducing', color: '#ff8800', ids: ['m1_l1', 'm1_l2', 'm1_l3', 'm4_l1', 'm4_l3'] },
-                    { name: 'Modeling', color: '#60a5fa', ids: ['m2_l1', 'm2_l2', 'm2_l3', 'm3_l1', 'm3_l2', 'm3_l3', 'm3_l4', 'm4_l2', 'm6_l1'] },
+                    { name: 'Introducing', color: '#ff8800', ids: ['m1_l1', 'm1_l2', 'm1_l3', 'm1_p', 'm4_l1', 'm4_l3', 'm4_p'] },
+                    { name: 'Modeling', color: '#60a5fa', ids: ['m2_l1', 'm2_l2', 'm2_l3', 'm2_p', 'm3_l1', 'm3_l2', 'm3_l3', 'm3_l4', 'm3_p', 'm4_l2', 'm6_l1', 'm6_p'] },
                     { name: 'Sculpting', color: '#ce82ff', ids: ['m6_l2'] },
                     { name: 'Painting', color: '#f472b6', ids: ['m5_l1', 'm6_l2'] },
-                    { name: 'Shading', color: '#ffc800', ids: ['m5_l1', 'm5_l2'] },
+                    { name: 'Shading', color: '#ffc800', ids: ['m5_l1', 'm5_l2', 'm5_p'] },
                     { name: 'Animation', color: '#58cc02', ids: ['m6_l3'] }
                 ];
                 let sumPct = 0;
@@ -2704,6 +2838,7 @@
 
         function closeLessonModal() {
             miniVP.stop();
+            closeTask();
             activeLesson = null;
             closeDialog('lesson-modal');
         }
@@ -2715,7 +2850,7 @@
             const total = activeLesson.steps.length;
             stepCompleted = false;
             workflowCursor = 0;
-            miniVP.prepare(step);
+            if (step.type !== 'task') miniVP.prepare(step);
 
             document.getElementById('lesson-modal-title').textContent = activeLesson.title[lang] || activeLesson.title.ro;
             document.getElementById('lesson-xp-badge').textContent = isReview() ? `${total} × ${XP_PER_FIXED_MISTAKE} XP` : `+${activeLesson.xp} XP`;
@@ -2725,6 +2860,22 @@
             document.getElementById('lesson-feedback').className = 'hidden';
             document.getElementById('lesson-footer').className = 'w-full border-t-2 border-[#34343a] bg-[#222226]/95 backdrop-blur-md px-4 sm:px-6 py-4 sm:py-5 shrink-0 transition-colors duration-200';
             document.getElementById('lesson-next-btn').disabled = true;
+
+            closeTask();
+            const isTask = step.type === 'task';
+            // Hands-on tasks fill the screen, questions stay narrow and centred
+            const content = document.getElementById('lesson-content'), body = document.getElementById('lesson-body');
+            ['max-w-2xl', 'space-y-5', 'my-auto'].forEach(c => content.classList.toggle(c, !isTask));
+            ['max-w-[1700px]', 'flex-1', 'min-h-0', 'flex', 'flex-col'].forEach(c => content.classList.toggle(c, isTask));
+            ['flex-1', 'min-h-0'].forEach(c => body.classList.toggle(c, isTask));
+            document.getElementById('lesson-vp-wrap').classList.toggle('hidden', isTask);
+            document.getElementById('lesson-title-row').classList.toggle('hidden', isTask);
+            if (isTask) {
+                document.getElementById('lesson-workflow-pills').classList.add('hidden');
+                stepButtons = [];
+                openTask(step);
+                return;
+            }
 
             const isWorkflow = step.type === 'workflow', isMcq = step.type === 'mcq';
             document.getElementById('lesson-workflow-pills').classList.toggle('hidden', !isWorkflow);
@@ -2746,6 +2897,105 @@
                 </div>
             `;
             document.getElementById('lesson-prompt').focus({ preventScroll: true });
+        }
+
+        /* ---------- Hands-on tasks in the 3D editor ---------- */
+        let taskEditor = null, taskGoal = 0, taskHint = false;
+
+        function openTask(step) {
+            const lang = currentLang || 'ro';
+            const small = 'btn-3d h-11 px-3.5 rounded-xl border text-xs font-extrabold';
+            document.getElementById('lesson-body').innerHTML = `
+                <div class="flex flex-col lg:flex-row gap-3 lg:gap-5 h-full">
+                    <div class="lg:w-72 shrink-0 space-y-3">
+                        <p id="lesson-prompt" tabindex="-1" class="text-lg sm:text-xl font-black text-white leading-snug">${esc(step.prompt[lang] || step.prompt.ro)}</p>
+                        <ol id="task-goals" class="space-y-2"></ol>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="task-hint-btn" onclick="showTaskHint()" class="${small} bg-[#2f2f36] hover:bg-[#3c3c46] border-[#42424b] text-[#ffc800]">${t('task_hint')}</button>
+                            <button id="task-restart-btn" onclick="restartTask()" class="${small} bg-[#2f2f36] hover:bg-[#3c3c46] border-[#42424b] text-white">${t('task_restart')}</button>
+                            <button id="task-solution-btn" onclick="giveUpTask()" class="${small} bg-[#2f2f36] hover:bg-[#3c3c46] border-[#42424b] text-red-300">${t('task_solution')}</button>
+                        </div>
+                    </div>
+                    <div id="lesson-editor" class="flex-1 min-w-0 min-h-[290px]"></div>
+                </div>`;
+            taskGoal = 0;
+            taskHint = false;
+            renderTaskGoals(); // first, so the editor knows how much room is left
+            taskEditor = new Editor(document.getElementById('lesson-editor'), { scene: taskScene(step), onChange: checkTask, label: step.prompt[lang] || step.prompt.ro });
+            taskEditor.focus();
+        }
+
+        const taskScene = step => ({ objects: [{ type: 'cube' }], ...step.scene });
+
+        function closeTask() {
+            taskEditor?.destroy();
+            taskEditor = null;
+        }
+
+        /** Readable form of solution tokens: "G → X → 3 → Enter" */
+        function tokenLabels(tokens) {
+            const touch = taskEditor?.touch, out = [];
+            tokens.forEach(token => {
+                if (typeof token !== 'string') {
+                    out.push(token.menu || (token.pick ? (token.extend ? `Shift+${t('key_click')}` : t('key_click')) : token.color ? t('key_color')
+                        : token.orbit ? t(touch ? 'key_touch_orbit' : 'key_mmb') : token.pan ? (touch ? t('key_touch_pan') : `Shift + ${t('key_mmb')}`) : t(touch ? 'key_touch_zoom' : 'key_wheel')));
+                } else if (/^[\d.-]$/.test(token) && out.typing) out[out.length - 1] += token;
+                else out.push(token === 'RMB' ? t('key_rmb') : fmtKey(token));
+                out.typing = /^[\d.-]$/.test(token);
+            });
+            return out.join(' → ');
+        }
+
+        function renderTaskGoals() {
+            const { goals } = activeLesson.steps[stepIndex], lang = currentLang || 'ro';
+            document.getElementById('task-goals').innerHTML = goals.map((goal, i) => {
+                const done = i < taskGoal, now = i === taskGoal;
+                // Small screens show only the current goal
+                return `<li class="${now ? 'flex' : 'hidden lg:flex'} items-start gap-2.5 text-sm font-bold ${done ? 'text-[#6fe01a]' : now ? 'text-white' : 'text-gray-400'}" ${now ? 'aria-current="step"' : ''}>
+                    <span class="shrink-0 min-w-6 h-6 max-lg:px-1.5 rounded-full border-2 flex items-center justify-center text-xs font-black ${done ? 'bg-[#58cc02] border-[#58cc02] text-[#142600]' : now ? 'border-[#ff8800] text-[#ff9429]' : 'border-[#55555e]'}">${done ? '✓' : i + 1}<span class="lg:hidden">/${goals.length}</span></span>
+                    <span class="pt-0.5">${esc(goal.text[lang] || goal.text.ro)}${now && taskHint ? `<span id="task-hint" class="block mt-1 font-mono text-xs text-[#ffc800]">${esc(tokenLabels(goal.do))}</span>` : ''}</span>
+                </li>`;
+            }).join('');
+        }
+
+        function checkTask(ed) {
+            if (stepCompleted || ed !== taskEditor) return;
+            const { goals } = activeLesson.steps[stepIndex], before = taskGoal;
+            while (taskGoal < goals.length && goals[taskGoal].done(ed)) taskGoal++;
+            if (taskGoal === before) return;
+            taskHint = false;
+            renderTaskGoals();
+            playSfx('correct');
+            if (taskGoal === goals.length) {
+                ed.locked = true;
+                markStepCorrect('');
+            } else announce(goals[taskGoal].text[currentLang || 'ro']);
+        }
+
+        function showTaskHint() {
+            if (stepCompleted) return;
+            taskHint = true;
+            renderTaskGoals();
+            announce(document.getElementById('task-hint').textContent);
+            taskEditor.focus();
+        }
+
+        function restartTask() {
+            if (stepCompleted) return;
+            taskGoal = 0;
+            renderTaskGoals();
+            taskEditor.setScene(taskScene(activeLesson.steps[stepIndex]));
+            taskEditor.focus();
+        }
+
+        /** Counts as a mistake like any other: saved for the review, and the editor shows how it is done. */
+        function giveUpTask() {
+            if (stepCompleted) return;
+            const step = activeLesson.steps[stepIndex], ed = taskEditor;
+            playSfx('wrong');
+            markStepWrong('');
+            ed.setScene(taskScene(step));
+            ed.play(step.goals.flatMap(g => g.do));
         }
 
         function renderWorkflowPills(seq, activeIdx, reveal = false) {
@@ -2797,7 +3047,7 @@
         function markStepCorrect(label) {
             const step = activeLesson.steps[stepIndex];
             correctCount++;
-            let message = t('correct_msg');
+            let message = t(step.type === 'task' ? 'task_done' : 'correct_msg');
             if (isReview()) {
                 fixMistake(step);
                 message = t('mistake_fixed', { xp: XP_PER_FIXED_MISTAKE });
@@ -2806,7 +3056,7 @@
             document.getElementById('lesson-footer').className = 'w-full border-t-2 border-[#58cc02]/50 bg-[#1f3312] px-4 sm:px-6 py-4 sm:py-5 shrink-0 transition-colors duration-200';
             const fb = document.getElementById('lesson-feedback');
             fb.className = 'pop flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-black text-[#6fe01a] w-full sm:w-auto';
-            fb.innerHTML = `<span>✓ ${message}</span><span class="font-mono text-xs px-2 py-0.5 rounded border border-[#58cc02]/40">${esc(label)}</span>`;
+            fb.innerHTML = `<span>✓ ${message}</span>${label ? `<span class="font-mono text-xs px-2 py-0.5 rounded border border-[#58cc02]/40">${esc(label)}</span>` : ''}`;
             announce(message);
         }
 
@@ -2815,8 +3065,10 @@
             const step = activeLesson.steps[stepIndex];
             recordMistake(step);
             finishStep(chosen);
-            const answer = step.type === 'mcq' ? optionLabel(step.answer) : (step.sequence || [step.answer]).map(fmtKey).join(' → ');
-            const message = t('wrong_msg', { key: answer });
+            const answer = step.type === 'mcq' ? optionLabel(step.answer)
+                : step.type === 'task' ? tokenLabels(step.goals.flatMap(g => g.do))
+                : (step.sequence || [step.answer]).map(fmtKey).join(' → ');
+            const message = t(step.type === 'task' ? 'task_solution_is' : 'wrong_msg', { key: answer });
             const note = t(isReview() ? 'mistake_kept' : 'mistake_saved');
             document.getElementById('lesson-footer').className = 'w-full border-t-2 border-red-500/50 bg-[#3a1a1a] px-4 sm:px-6 py-4 sm:py-5 shrink-0 transition-colors duration-200';
             const fb = document.getElementById('lesson-feedback');
@@ -2830,8 +3082,10 @@
             const step = activeLesson.steps[stepIndex];
             stepCompleted = true;
             document.querySelectorAll('#lesson-body button').forEach((btn, i) => {
+                if (btn.closest('#lesson-editor')) return; // looking around stays possible
                 btn.disabled = true;
-                if (stepButtons[i] === step.answer) btn.classList.add('answer-right');
+                if (step.type === 'task') btn.classList.add('opacity-50');
+                else if (stepButtons[i] === step.answer) btn.classList.add('answer-right');
                 else if (stepButtons[i] === chosen) btn.classList.add('answer-wrong');
             });
             const next = document.getElementById('lesson-next-btn');
@@ -3035,172 +3289,41 @@
             `).join('') || `<p class="text-sm text-gray-400">${t('dict_empty')}</p>`;
         }
 
-        /* ==================== 12. INTERACTIVE 3D SANDBOX ==================== */
-        const sandbox = {
-            // Blender coordinates: X right, Y away from the front view, Z up
-            raf: null, yaw: 0.7, pitch: 0.42, pos: [0,0,0], rot: [0,0,0], scale: [1,1,1],
-            extrudeAmt: 0, op: 'SELECT', axis: null, dragging: false, lastX: 0, lastY: 0,
+        /* ==================== 12. 3D SANDBOX ==================== */
+        const SCENE_KEY = 'blendlingo_scene_v1';
+        let sandboxEditor = null;
 
-            updateHud() {
-                const hud = document.getElementById('sandbox-hud');
-                if (hud) hud.textContent = `Op: ${this.op} • Axis: ${this.axis || 'ALL'} • Extrude: ${this.extrudeAmt.toFixed(2)}`;
-            },
-            setOp(opCode) {
-                this.op = opCode;
-                if (opCode === 'E') {
-                    this.extrudeAmt = this.extrudeAmt > 0.4 ? 0 : 0.65;
-                } else if (opCode === 'G') {
-                    const ax = this.axis || 'X';
-                    const idx = ax === 'X' ? 0 : (ax === 'Y' ? 1 : 2);
-                    const next = this.pos[idx] + 0.3;
-                    this.pos[idx] = next > 1.2 ? -1.2 : Number(next.toFixed(2));
-                } else if (opCode === 'R') {
-                    const ax = this.axis || 'Z';
-                    const idx = ax === 'X' ? 0 : (ax === 'Y' ? 1 : 2);
-                    this.rot[idx] += 0.35;
-                } else if (opCode === 'S') {
-                    if (this.axis) {
-                        const idx = this.axis === 'X' ? 0 : (this.axis === 'Y' ? 1 : 2);
-                        const next = this.scale[idx] + 0.2;
-                        this.scale[idx] = next > 1.8 ? 0.6 : Number(next.toFixed(2));
-                    } else {
-                        const next = this.scale[0] + 0.15;
-                        const val = next > 1.6 ? 0.7 : Number(next.toFixed(2));
-                        this.scale = [val, val, val];
-                    }
-                }
-                this.updateHud();
-            },
-            setAxis(ax) {
-                this.axis = this.axis === ax ? null : ax;
-                this.updateHud();
-            },
-            reset() {
-                this.pos = [0,0,0];
-                this.rot = [0,0,0];
-                this.scale = [1,1,1];
-                this.extrudeAmt = 0;
-                this.op = 'SELECT';
-                this.axis = null;
-                this.yaw = 0.7;
-                this.pitch = 0.42;
-                this.updateHud();
-            },
-            project(pt, w, h) {
-                const [sx, sy, depth] = viewProject(pt, this.yaw, this.pitch);
-                const sc = Math.min(w, h) * 0.95 / Math.max(0.6, depth + 4.8);
-                return [w/2 + sx*sc, h/2 - sy*sc];
-            },
-            transformPoint(v) {
-                const vx = v[0]*this.scale[0], vy = v[1]*this.scale[1], vz = v[2]*this.scale[2];
-                const cx = Math.cos(this.rot[0]), sx = Math.sin(this.rot[0]);
-                const cy = Math.cos(this.rot[1]), sy = Math.sin(this.rot[1]);
-                const cz = Math.cos(this.rot[2]), sz = Math.sin(this.rot[2]);
-                // Rotate X
-                const y1 = vy*cx - vz*sx, z1 = vy*sx + vz*cx;
-                // Rotate Y
-                const x2 = vx*cy + z1*sy, z2 = -vx*sy + z1*cy;
-                // Rotate Z
-                const x3 = x2*cz - y1*sz, y3 = x2*sz + y1*cz;
-                return [x3 + this.pos[0], y3 + this.pos[1], z2 + this.pos[2]];
-            },
-            draw(ctx, w, h) {
-                ctx.clearRect(0, 0, w, h);
-
-                // Floor grid
-                ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-                ctx.lineWidth = 1;
-                for (let i = -4; i <= 4; i++) {
-                    const a = this.project([i*0.6,-2.4,-1.1], w, h), b = this.project([i*0.6,2.4,-1.1], w, h);
-                    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
-                    const c = this.project([-2.4,i*0.6,-1.1], w, h), d = this.project([2.4,i*0.6,-1.1], w, h);
-                    ctx.beginPath(); ctx.moveTo(c[0],c[1]); ctx.lineTo(d[0],d[1]); ctx.stroke();
-                }
-
-                // World X / Y / Z axes (highlight locked axis)
-                const o = this.project([0,0,0], w, h);
-                const axX = this.project([1.6,0,0], w, h), axY = this.project([0,1.6,0], w, h), axZ = this.project([0,0,1.6], w, h);
-                ctx.lineWidth = this.axis === 'X' ? 3 : 1.5;
-                ctx.strokeStyle = this.axis === 'X' ? '#f87171' : 'rgba(239,68,68,0.55)';
-                ctx.beginPath(); ctx.moveTo(o[0],o[1]); ctx.lineTo(axX[0],axX[1]); ctx.stroke();
-
-                ctx.lineWidth = this.axis === 'Y' ? 3 : 1.5;
-                ctx.strokeStyle = this.axis === 'Y' ? '#4ade80' : 'rgba(34,197,94,0.55)';
-                ctx.beginPath(); ctx.moveTo(o[0],o[1]); ctx.lineTo(axY[0],axY[1]); ctx.stroke();
-
-                ctx.lineWidth = this.axis === 'Z' ? 3 : 1.5;
-                ctx.strokeStyle = this.axis === 'Z' ? '#60a5fa' : 'rgba(59,130,246,0.55)';
-                ctx.beginPath(); ctx.moveTo(o[0],o[1]); ctx.lineTo(axZ[0],axZ[1]); ctx.stroke();
-
-                ctx.font = '800 12px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                [['X', '#f87171', [1.78,0,0]], ['Y', '#4ade80', [0,1.78,0]], ['Z', '#60a5fa', [0,0,1.78]]].forEach(([name, color, at]) => {
-                    const p = this.project(at, w, h);
-                    ctx.fillStyle = color; ctx.fillText(name, p[0], p[1]);
-                });
-
-                // Cube wireframe
-                const s = 0.85;
-                const rawVerts = [[-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],[-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]];
-                const verts = rawVerts.map(v => this.transformPoint(v));
-                ctx.strokeStyle = '#ea7600';
-                ctx.lineWidth = 2.2;
-                [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b]) => {
-                    const p1 = this.project(verts[a], w, h), p2 = this.project(verts[b], w, h);
-                    ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
-                });
-
-                // Top-face extrusion (E)
-                if (this.extrudeAmt > 0.02) {
-                    const topZ = s + this.extrudeAmt;
-                    const extTopRaw = [[-s,-s,topZ],[s,-s,topZ],[s,s,topZ],[-s,s,topZ]];
-                    const extTop = extTopRaw.map(v => this.transformPoint(v));
-                    ctx.strokeStyle = '#58cc02';
-                    ctx.lineWidth = 2.2;
-                    for (let i = 0; i < 4; i++) {
-                        const p1 = this.project(extTop[i], w, h);
-                        const p2 = this.project(extTop[(i + 1) % 4], w, h);
-                        const pBase = this.project(verts[4 + i], w, h);
-                        ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
-                        ctx.beginPath(); ctx.moveTo(pBase[0],pBase[1]); ctx.lineTo(p1[0],p1[1]); ctx.stroke();
-                    }
+        function openSandbox() {
+            if (!sandboxEditor) {
+                sandboxEditor = new Editor(document.getElementById('sandbox-editor'), { label: t('sandbox_title'), onChange: saveSandbox });
+                try {
+                    const saved = JSON.parse(store.get(SCENE_KEY));
+                    if (saved) sandboxEditor.setScene(saved);
+                } catch (_) {
+                    sandboxEditor.setScene(null); // damaged save: start fresh
                 }
             }
-        };
-
-        function startSandboxLoop() {
-            if (sandbox.raf) return;
-            const run = () => {
-                const canvas = document.getElementById('sandbox-canvas');
-                if (canvas) {
-                    const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
-                    if (w && h && (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr))) {
-                        canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
-                    }
-                    const ctx = canvas.getContext('2d');
-                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                    sandbox.draw(ctx, w, h);
-                }
-                sandbox.raf = requestAnimationFrame(run);
-            };
-            sandbox.raf = requestAnimationFrame(run);
+            sandboxEditor.refresh();
+            sandboxEditor.focus();
         }
-        function stopSandboxLoop() { if (sandbox.raf) { cancelAnimationFrame(sandbox.raf); sandbox.raf = null; } }
-        function sandboxSetOp(op) { sandbox.setOp(op); }
-        function sandboxSetAxis(ax) { sandbox.setAxis(ax); }
-        function sandboxReset() { sandbox.reset(); }
 
-        function bindSandboxPointer() {
-            const canvas = document.getElementById('sandbox-canvas');
-            if (!canvas) return;
-            canvas.addEventListener('pointerdown', (e) => { sandbox.dragging = true; sandbox.lastX = e.clientX; sandbox.lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
-            window.addEventListener('pointermove', (e) => {
-                if (!sandbox.dragging) return;
-                sandbox.yaw += (e.clientX - sandbox.lastX) * 0.01;
-                sandbox.pitch = Math.max(-1.2, Math.min(1.2, sandbox.pitch + (e.clientY - sandbox.lastY) * 0.01));
-                sandbox.lastX = e.clientX; sandbox.lastY = e.clientY;
-            });
-            ['pointerup', 'pointercancel'].forEach(type => window.addEventListener(type, () => { sandbox.dragging = false; }));
+        function saveSandbox(ed) {
+            const text = JSON.stringify(ed.exportScene());
+            if (text.length < 1_500_000) store.set(SCENE_KEY, text);
+        }
+
+        function newSandboxScene() {
+            playSfx('click');
+            const ed = sandboxEditor;
+            ed.modal = null;
+            ed.commit('new', () => { ed.objects = []; ed.mode = 'OBJECT'; ed.objects.push(ed.makeObject()); ed.active = ed.objects[0]; ed.selected = new Set(ed.objects); });
+            ed.cmd_frameAll();
+            ed.focus();
+        }
+
+        function exportSandboxObj() {
+            playSfx('click');
+            downloadFile('blendlingo.obj', sandboxEditor.toObj(), 'text/plain');
         }
 
         /* ==================== 13. MODALS & INIT ==================== */
@@ -3293,8 +3416,34 @@
             if (!e.repeat) handleBlitzKey(k);
         }
 
+        /** The 3D editor that should get key presses right now. */
+        function activeEditor() {
+            const top = topDialog();
+            if (top === 'lesson-modal') return taskEditor;
+            return !top && !blitzActive && !document.getElementById('tab-sandbox').classList.contains('hidden') ? sandboxEditor : null;
+        }
+
+        /** Returns true when the editor used the key. */
+        function handleEditorKey(e, ed) {
+            const target = document.activeElement, onCanvas = target === ed.canvas || target === document.body;
+            const busy = ed.wantsEscape();
+            if (e.key === 'Tab' && (e.shiftKey || !onCanvas)) return false; // Shift+Tab always moves the focus
+            if (!busy && !onCanvas && ['Enter', ' '].includes(e.key)) return false; // presses the focused button
+            if (e.key === 'Escape' && !busy) return topDialog() === 'lesson-modal' && !stepCompleted; // do not lose the work, X closes
+            const plain = /^(Enter|Escape|Backspace|Delete|Arrow\w+|[-+.,])$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey ? e.key : null;
+            const k = readKey(e) || plain;
+            if (!k) return false;
+            if (e.repeat && !/^(Backspace|Arrow\w+|[-+]|Numpad [2468]|Ctrl\+(Shift\+)?Z)$/.test(k)) return true;
+            return ed.key(k);
+        }
+
         window.addEventListener('keydown', (e) => {
             const top = topDialog();
+            const ed = activeEditor();
+            if (ed && !e.target.closest?.('input, textarea, select') && !(stepCompleted && top && ['Enter', 'Escape', 'Tab'].includes(e.key)) && handleEditorKey(e, ed)) {
+                e.preventDefault();
+                return;
+            }
             if (e.key === 'Escape' && top) {
                 e.preventDefault();
                 dismissDialog(top);
@@ -3312,17 +3461,12 @@
             const k = readKey(e);
             if (top === 'lesson-modal') handleLessonKey(e, k);
             else if (blitzActive) handleBlitzKeydown(e, k);
-            else if (k && !document.getElementById('tab-sandbox').classList.contains('hidden')) {
-                if (['G', 'R', 'S', 'E'].includes(k)) sandboxSetOp(k);
-                else if (['X', 'Y', 'Z'].includes(k)) sandboxSetAxis(k);
-            }
         });
 
         window.addEventListener('DOMContentLoaded', () => {
             const firstVisit = !currentLang;
             if (firstVisit) currentLang = 'ro';
             renderAll();
-            bindSandboxPointer();
             refreshIcons();
             if (firstVisit) openDialog('lang-modal');
         });

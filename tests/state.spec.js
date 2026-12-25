@@ -11,7 +11,7 @@ test('reset clears progress for good and keeps settings and reports', async ({ o
     await page.click('#btn-settings');
     await page.click('#settings-modal button:has-text("Reset")');
     await page.click('#msg-confirm-btn');
-    await expect(page.locator('#tree-progress-text')).toHaveText('0 / 18');
+    await expect(page.locator('#tree-progress-text')).toHaveText('0 / 24');
     await page.reload();
     expect(await getState(page)).toMatchObject({ xp: 0, gems: 50, completedLessons: [], mistakes: [], osKeymap: 'mac', bugReports: [{ desc: 'keep me' }] });
 });

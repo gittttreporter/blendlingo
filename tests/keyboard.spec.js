@@ -1,15 +1,16 @@
-import { test, expect, APP_URL, currentAnswers, lessonIds, startLesson, toKeyPress } from './app.js';
+import { test, expect, APP_URL, answerRight, currentAnswers, lessonIds, startLesson, toKeyPress } from './app.js';
 
 for (const os of ['win', 'mac']) {
     test(`every shortcut works with real key presses (${os})`, async ({ openApp }) => {
-        test.setTimeout(120_000);
+        test.setTimeout(240_000);
         const page = await openApp({ state: { osKeymap: os } });
         for (const id of await lessonIds(page)) {
             await startLesson(page, id);
             const count = await page.evaluate(() => activeLesson.steps.length);
             for (let i = 0; i < count; i++) {
                 const { type, answers } = await currentAnswers(page);
-                if (type === 'mcq' || answers[0].includes('MMB')) await page.evaluate(a => submitAnswer(a), answers[0]);
+                if (type === 'task') await answerRight(page);
+                else if (type === 'mcq' || answers[0].includes('MMB')) await page.evaluate(a => submitAnswer(a), answers[0]);
                 else for (const answer of answers) await page.keyboard.press(toKeyPress(answer, os));
                 expect(await page.evaluate(() => stepCompleted && correctCount === stepIndex + 1), `${id}: ${answers}`).toBe(true);
                 await page.keyboard.press('Enter');

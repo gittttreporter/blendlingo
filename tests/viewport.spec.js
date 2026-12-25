@@ -12,6 +12,7 @@ test('every shortcut visibly changes the 3D viewport', async ({ openApp }) => {
         };
         const result = [];
         for (const step of STEPS_BY_KEY.values()) {
+            if (step.type === 'task') continue; // done in the real editor
             miniVP.prepare(step);
             miniVP.autoOrbit = false;
             for (const cmd of step.sequence || [step.vpKey || step.answer]) {
@@ -48,16 +49,4 @@ test('views match Blender: Z up, seen from above, Right view from the right', as
         right: { x: [0, 0, -1], y: [1, 0, 0] },
         top: { y: [0, 1, 0], z: [0, 0, -1] }
     });
-});
-
-test('sandbox: Grab on Z moves the cube up', async ({ openApp }) => {
-    const page = await openApp();
-    await page.evaluate(() => switchTab('sandbox'));
-    const center = () => page.evaluate(() => sandbox.project(sandbox.transformPoint([0, 0, 0]), 500, 400));
-    const before = await center();
-    await page.keyboard.press('z');
-    await page.keyboard.press('g');
-    const after = await center();
-    expect(after[1]).toBeLessThan(before[1] - 10);
-    expect(after[0]).toBeCloseTo(before[0]);
 });

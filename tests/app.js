@@ -10,7 +10,10 @@ export const test = base.extend({
     openApp: async ({ page }, use) => {
         const problems = [];
         page.on('pageerror', e => problems.push(e.message));
-        page.on('console', m => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
+        page.on('console', m => {
+            const noise = /GL Driver Message|swiftshader/i; // comes from the test machine's software graphics
+            if (['error', 'warning'].includes(m.type()) && !noise.test(m.text())) problems.push(m.text());
+        });
         // Tests never touch the network: web fonts get an empty stylesheet
         await page.route(/^https?:/, route => route.fulfill({ contentType: 'text/css', headers: { 'access-control-allow-origin': '*' }, body: '' }));
 
@@ -42,6 +45,8 @@ export function toKeyPress(shortcut, os = 'win') {
         if (part === 'Spacebar') return 'Space';
         if (part === 'Numpad .') return 'NumpadDecimal';
         if (part.startsWith('Numpad ')) return part.replace(' ', '');
+        if (part === '-') return 'Minus';
+        if (part === '.') return 'Period';
         if (/^[A-Z]$/.test(part)) return `Key${part}`;
         if (/^\d$/.test(part)) return `Digit${part}`;
         return part;
@@ -63,11 +68,48 @@ async function clickAnswer(page, answer) {
     await page.locator('#lesson-body button').nth(index).click();
 }
 
+/** Canvas pixel -> page position of a 3D point in the open editor. */
+export async function pointOnPage(page, world) {
+    const box = await page.locator('.ed-gl:visible').boundingBox();
+    const [x, y] = await page.evaluate(p => { const ed = activeEditor(); ed.updateCamera(); return ed.project(p); }, world);
+    return [box.x + x, box.y + y];
+}
+
+/** Does solution steps like a person at a PC: real keys, clicks, drags and wheel. */
+export async function perform(page, tokens, os = 'win') {
+    const center = async () => { const b = await page.locator('.ed-gl:visible').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    for (const token of tokens) {
+        if (token === 'RMB') await page.mouse.click(...await center(), { button: 'right' });
+        else if (typeof token === 'string') await page.keyboard.press(toKeyPress(token, os));
+        else if (token.pick) {
+            if (token.extend) await page.keyboard.down('Shift');
+            await page.mouse.click(...await pointOnPage(page, token.pick));
+            if (token.extend) await page.keyboard.up('Shift');
+        } else if (token.menu) await page.locator('.ed-menu button', { has: page.getByText(token.menu, { exact: true }) }).click();
+        else if (token.color) await page.click(`[data-color="${token.color}"]`);
+        else if (token.zoom) { await page.mouse.move(...await center()); await page.mouse.wheel(0, token.zoom < 1 ? -240 : 240); }
+        else {
+            const [x, y] = await center(), [dx, dy] = token.orbit || token.pan;
+            await page.mouse.move(x, y);
+            if (token.pan) await page.keyboard.down('Shift');
+            await page.mouse.down({ button: 'middle' });
+            await page.mouse.move(x + dx, y + dy, { steps: 5 });
+            await page.mouse.up({ button: 'middle' });
+            if (token.pan) await page.keyboard.up('Shift');
+        }
+    }
+}
+
+export const taskSolution = page => page.evaluate(() => activeLesson.steps[stepIndex].goals.flatMap(g => g.do));
+const isTask = page => page.evaluate(() => activeLesson.steps[stepIndex].type === 'task');
+
 export async function answerRight(page) {
+    if (await isTask(page)) { await perform(page, await taskSolution(page)); return; }
     for (const answer of (await currentAnswers(page)).answers) await clickAnswer(page, answer);
 }
 
 export async function answerWrong(page) {
+    if (await isTask(page)) { await page.click('#task-solution-btn'); return; }
     const wrong = await page.evaluate(() => {
         const step = activeLesson.steps[stepIndex];
         return stepButtons.find(b => b !== (step.sequence ? step.sequence[0] : step.answer));

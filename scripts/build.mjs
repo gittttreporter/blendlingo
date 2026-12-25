@@ -1,4 +1,4 @@
-// Builds src/index.html into one self-contained dist/index.html
+// Builds src/ into one self-contained dist/index.html
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,12 +25,13 @@ const icons = [...names].sort().map(name => {
         `<${tag} ${Object.entries(attrs).filter(([k]) => k !== 'key').map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('');
     return `            '${name}': '${svg}'`;
 });
+html = fill(html, '/*__EDITOR__*/', ['editor/mesh', 'editor/render', 'editor/editor', 'practice'].map(f => readFileSync(`src/${f}.js`, 'utf8')).join('\n'));
 html = fill(html, '/*__ICONS__*/{}', `{\n${icons.join(',\n')}\n        }`);
 html = fill(html, '__LUCIDE_VERSION__', lucideVersion);
 
 mkdirSync('dist', { recursive: true });
 const css = execFileSync(process.execPath,
-    [require.resolve('tailwindcss/lib/cli.js'), '--content', 'src/index.html', '--minify'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+    [require.resolve('tailwindcss/lib/cli.js'), '--content', 'src/**/*.{html,js}', '--minify'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 html = fill(html, '/*__TAILWIND__*/', css.trim());
 
 writeFileSync('dist/index.html', html);

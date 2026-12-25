@@ -11,14 +11,19 @@ const screens = {
     'blitz end': () => endBlitz(),
     'dictionary': () => switchTab('dict'),
     'sandbox': () => switchTab('sandbox'),
-    'settings': () => openSettings(),
+    'sandbox, Edit Mode with sidebar': () => { sandboxEditor.run('toggleMode'); sandboxEditor.run('sidebar'); },
+    'sandbox menu': () => sandboxEditor.run('more'),
+    'sandbox tool running': () => { sandboxEditor.closeMenu(); sandboxEditor.run('grab'); },
+    'settings': () => { sandboxEditor.cancel(); openSettings(); },
     'bug report': () => openBugModal(),
     'language': () => { closeBugModal(); openLangModal(); },
     'question': () => { closeDialog('lang-modal'); closeDialog('settings-modal'); switchTab('tree'); launchLessonSession(MODULES[2].lessons[1]); },
     'wrong answer': () => submitAnswer('Tab'),
     'right answer': () => { handleLessonNext(); submitAnswer('I'); },
     'lesson result': () => { handleLessonNext(); ['Tab', '3', 'I', 'E'].forEach(submitAnswer); handleLessonNext(); },
-    'confirm': () => { closeMsgModal(); resetProgressConfirm(); }
+    'hands-on task': () => { closeMsgModal(); launchLessonSession(MODULES[2].lessons.at(-1)); showTaskHint(); },
+    'task solution': () => giveUpTask(),
+    'confirm': () => { closeLessonModal(); resetProgressConfirm(); }
 };
 
 for (const lang of ['ro', 'en', 'de', 'fr']) for (const device of ['desktop', 'phone']) {
@@ -26,7 +31,7 @@ for (const lang of ['ro', 'en', 'de', 'fr']) for (const device of ['desktop', 'p
         test.use({ contextOptions: { reducedMotion: 'reduce' }, ...(device === 'phone' ? { viewport: PHONE, hasTouch: true, isMobile: true } : {}) });
 
         test(`accessibility (${lang}, ${device})`, async ({ openApp }) => {
-            test.setTimeout(90_000);
+            test.setTimeout(150_000);
             const page = await openApp({ lang, state: { completedLessons: ['m1_l1', 'm1_l2', 'm1_l3'], bugReports: [{ desc: 'test', cat: 'Bug UI' }] } });
             for (const [name, open] of Object.entries(screens)) {
                 await page.evaluate(open);
@@ -47,10 +52,42 @@ for (const width of [320, 360, 390, 640, 768, 1024, 1280, 1440]) for (const font
         for (const tab of ['tree', 'blitz', 'dict', 'sandbox']) {
             await page.evaluate(t => switchTab(t), tab);
             const clipped = await page.evaluate(() => [...document.querySelectorAll('header *, main *')]
-                .filter(el => el.offsetParent && el.getBoundingClientRect().right > innerWidth + 1)
+                .filter(el => el.offsetParent && !el.closest('.ed-tools') && el.getBoundingClientRect().right > innerWidth + 1) // the tool row scrolls sideways
                 .map(el => `${el.tagName} ${el.textContent.trim().slice(0, 40)}`));
             expect(clipped, tab).toEqual([]);
         }
+    });
+}
+
+// [width, height, phone]
+for (const [width, height, isPhone] of [[360, 640, true], [390, 780, true], [768, 1024, true], [1366, 625, false], [1920, 950, false]]) {
+    test.describe(`editor at ${width}x${height}`, () => {
+        test.use({ viewport: { width, height }, hasTouch: isPhone, isMobile: isPhone });
+
+        test('view and tool buttons fit on the screen, and starting a tool does not move the view', async ({ openApp }) => {
+            const page = await openApp({ lang: 'de' });
+            const measure = () => page.evaluate(() => {
+                const ed = activeEditor(), cover = document.elementFromPoint.bind(document);
+                const view = ed.canvas.getBoundingClientRect(), row = ed.toolsEl.getBoundingClientRect();
+                const buttons = [...ed.toolsEl.children].map(b => b.getBoundingClientRect());
+                return {
+                    view: [view.x, view.y, view.width, view.height].map(Math.round), height: view.height,
+                    usable: ed.toolsEl.contains(cover(row.x + 20, row.y + 20)) && buttons.every(b => b.bottom <= innerHeight),
+                    reachable: Math.max(...buttons.map(b => b.right)) - row.x <= ed.toolsEl.scrollWidth + 1
+                };
+            });
+            for (const open of [() => switchTab('sandbox'), () => launchLessonSession(PRACTICE_LESSONS.m2)]) {
+                await page.evaluate(open);
+                await page.waitForTimeout(400);
+                const idle = await measure();
+                expect(idle).toMatchObject({ usable: true, reachable: true });
+                expect(idle.height).toBeGreaterThan(230);
+                await page.evaluate(() => activeEditor().run('grab'));
+                expect(await measure()).toMatchObject({ view: idle.view, usable: true });
+                await expect(page.locator('[data-cmd="confirm"]:visible')).toBeInViewport({ ratio: 1 });
+                await page.evaluate(() => activeEditor().cancel());
+            }
+        });
     });
 }
 
@@ -75,20 +112,5 @@ test.describe('phone', () => {
         expect(box.y + box.height).toBeLessThan(700);
         expect(await page.evaluate(() => [...document.querySelectorAll('button')]
             .filter(b => b.offsetParent && (b.offsetHeight < 44 || b.offsetWidth < 44)).map(b => b.textContent.trim()))).toEqual([]);
-    });
-
-    test('dragging in the sandbox rotates it without scrolling the page', async ({ openApp }) => {
-        const page = await openApp();
-        await page.evaluate(() => switchTab('sandbox'));
-        const yaw = await page.evaluate(() => sandbox.yaw);
-        const { x, y } = await page.locator('#sandbox-canvas').boundingBox();
-        const touch = await page.context().newCDPSession(page);
-        const send = (type, points) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points });
-        await send('touchStart', [{ x: x + 100, y: y + 100 }]);
-        for (let i = 1; i < 9; i++) await send('touchMove', [{ x: x + 100 + i * 10, y: y + 100 + i * 8 }]);
-        await send('touchEnd', []);
-        const after = await page.evaluate(() => ({ yaw: sandbox.yaw, scroll: scrollY, dragging: sandbox.dragging }));
-        expect(after.yaw - yaw).toBeGreaterThan(0.6);
-        expect(after).toMatchObject({ scroll: 0, dragging: false });
     });
 });

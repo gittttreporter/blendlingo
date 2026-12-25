@@ -10,6 +10,9 @@ export default defineConfig({
         viewport: { width: 1280, height: 850 },
         trace: 'retain-on-failure',
         // Optional: use an installed Chrome instead of Playwright's own browser
-        launchOptions: { executablePath: process.env.CHROME_PATH || undefined }
+        launchOptions: {
+            executablePath: process.env.CHROME_PATH || undefined,
+            args: ['--enable-unsafe-swiftshader'] // WebGL without a graphics card
+        }
     }
 });
