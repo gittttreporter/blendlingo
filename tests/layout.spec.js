@@ -38,10 +38,12 @@ for (const lang of ['ro', 'en', 'de', 'fr']) for (const device of ['desktop', 'p
     });
 }
 
-for (const width of [320, 360, 390, 640, 768, 1024, 1280, 1440]) {
-    test(`nothing is cut off at ${width}px`, async ({ openApp, page }) => {
+// German has the longest words. Verdana/DejaVu Sans are very wide, like the fallback when web fonts fail to load.
+for (const width of [320, 360, 390, 640, 768, 1024, 1280, 1440]) for (const font of ['default', 'wide']) {
+    test(`nothing is cut off at ${width}px (${font} font)`, async ({ openApp, page }) => {
         await page.setViewportSize({ width, height: 780 });
         await openApp({ lang: 'de', state: { xp: 12500, streak: 120, lastDailyDate: day(), mistakes: [] } });
+        if (font === 'wide') await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
         for (const tab of ['tree', 'blitz', 'dict', 'sandbox']) {
             await page.evaluate(t => switchTab(t), tab);
             const clipped = await page.evaluate(() => [...document.querySelectorAll('header *, main *')]
