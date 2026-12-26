@@ -1,6 +1,6 @@
 // Shared fixture: opens the built app with a chosen language and saved progress.
 import { test as base, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { appPage } from './fake-firebase.js';
 
 export { expect };
 // A made-up web address: saves behave as on the real site, a file:// page can lose them on reload
@@ -15,9 +15,9 @@ export const test = base.extend({
             const noise = /GL Driver Message|swiftshader/i; // comes from the test machine's software graphics
             if (['error', 'warning'].includes(m.type()) && !noise.test(m.text())) problems.push(m.text());
         });
-        // Tests never touch the network: web fonts get an empty stylesheet
+        // Tests never touch the network: web fonts get an empty stylesheet, and the app runs without its Firebase config
         await page.route(/^https?:/, route => route.fulfill(route.request().url() === APP_URL
-            ? { contentType: 'text/html', body: readFileSync('dist/index.html', 'utf8') }
+            ? { contentType: 'text/html', body: appPage(null) }
             : { contentType: 'text/css', headers: { 'access-control-allow-origin': '*' }, body: '' }));
 
         await use(async ({ lang = 'en', state = null } = {}) => {
