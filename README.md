@@ -87,6 +87,9 @@ Without a config the app works on one device, with profile and shop but without 
 2. Build > Authentication > Sign-in method: enable **Google**. Under Settings > Authorized domains add `gittttreporter.github.io`.
 3. Build > Firestore Database: create it in **production mode**. Under Rules paste `firestore.rules` and publish.
 4. Project settings > Your apps: add a web app and copy its config into `src/profile/firebase-config.js`.
+5. Sign-in opens Google's page in the same tab and comes back, because pop-ups stay blank in browsers inside other apps. That needs two things:
+   - `clientId` in the config: the Web client ID under Authentication > Sign-in method > Google > Web SDK configuration.
+   - [Google Cloud console > Clients](https://console.cloud.google.com/auth/clients): open that client and add the address of the app, `https://gittttreporter.github.io/blendlingo/`, to the authorized redirect URIs.
 
 The config is public by design, the rules protect the data. `npm run test:firebase` tests the rules and the real SDK with the emulators (needs Java 25).
 

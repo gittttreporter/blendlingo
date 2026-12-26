@@ -139,7 +139,7 @@ const BTN_GREY = `${BTN} bg-[#2f2f36] hover:bg-[#3c3c46] border border-[#42424b]
 const BTN_MAIN = `${BTN} bg-[#ea7600] hover:bg-[#ff8800] text-[#1f0f00] font-black shadow-[0_4px_0_#a65300]`;
 
 /* ---------- A profile ---------- */
-const avatarHtml = size => `<div data-part="frame" class="${size} shrink-0 rounded-2xl p-[5%]"><div data-part="avatar" class="w-full h-full rounded-xl overflow-hidden"></div></div>`;
+const avatarHtml = size => `<div data-part="frame" class="${size} relative shrink-0 rounded-2xl"><div data-part="avatar" class="absolute inset-[6%] rounded-xl overflow-hidden"></div></div>`;
 
 /** compact: the small preview in the shop. */
 function heroHtml(p, dressAs, compact = false) {
@@ -268,6 +268,7 @@ function accountHtml() {
     const box = inner => `<section id="pf-account" class="${CARD} p-4 space-y-3"><h2 class="text-sm font-black text-white flex items-center gap-2">${iconHtml('cloud', 'w-4 h-4 text-[#60a5fa]')}${t('cl_title')}</h2>${inner}</section>`;
     const text = (key, vars) => `<p class="text-sm text-gray-200">${esc(t(key, vars))}</p>`;
     if (!Cloud.available()) return box(text('cl_soon'));
+    if (Cloud.returning) return box(text('cl_loading'));
     if (!Cloud.user) {
         if (Cloud.linked) return box(text(Cloud.status === 'offline' ? 'cl_offline' : 'cl_loading'));
         return box(`${text('cl_why')}<button id="cl-signin" onclick="cloudSignIn()" class="${BTN_MAIN} w-full">${t('cl_signin')}</button><p class="text-xs text-gray-300">${t('cl_privacy')}</p>`);
@@ -283,15 +284,26 @@ function accountHtml() {
 
 function cloudError(e) {
     const code = String(e?.code || e?.message || 'unknown').replace(/^\w+\//, '');
-    if (['popup-closed-by-user', 'cancelled-popup-request', 'user-cancelled'].includes(code)) return;
+    if (code === 'access_denied') return; // changed their mind on Google's page
     playSfx('wrong');
-    const offline = code === 'network-request-failed' || code === 'unavailable' || !Cloud.sdk;
-    openMsgModal(t('cl_err_title'), code === 'popup-blocked' ? t('cl_err_popup') : offline ? t('cl_err_net') : t('cl_err_other', { code: code.slice(0, 60) }));
+    const offline = code === 'network-request-failed' || code === 'unavailable' || (!Cloud.sdk && code !== 'expired');
+    openMsgModal(t('cl_err_title'), offline ? t('cl_err_net') : t('cl_err_other', { code: code.slice(0, 60) }));
 }
 
 async function cloudSignIn() {
     playSfx('click');
-    try { await Cloud.signIn(); boardState = { rows: null, failed: false }; renderProfileTab(); } catch (e) { cloudError(e); }
+    try { await Cloud.signIn(); } catch (e) { cloudError(e); }
+}
+
+/** At the start of the app: catches up with other devices, or finishes what the player went to Google for. */
+async function startCloud() {
+    if (Cloud.returning) {
+        switchTab('profile');
+        try { if (await Cloud.finishSignIn() === 'delete') cloudDelete(); } catch (e) { cloudError(e); }
+        boardState = { rows: null, failed: false };
+        renderProfileTab();
+    } else await Cloud.start();
+    useFreezes();
 }
 
 async function cloudSignOut() {
@@ -303,7 +315,7 @@ function cloudDelete() {
     playSfx('click');
     openConfirmModal(t('cl_delete'), t('cl_delete_body'), async () => {
         try {
-            await Cloud.deleteAccount();
+            if (!await Cloud.deleteAccount()) return; // comes back from Google and asks again
             boardState = { rows: null, failed: false };
             openMsgModal(t('cl_delete'), t('cl_deleted'));
         } catch (e) { cloudError(e); }

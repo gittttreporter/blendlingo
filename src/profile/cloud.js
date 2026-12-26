@@ -3,15 +3,17 @@
    Firebase is loaded when it is needed: at the start for signed-in players, otherwise when the profile page opens. */
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const CLOUD_KEY = 'blendlingo_cloud_v1';
+const TICKET_KEY = 'blendlingo_signin_v1';
 const BOARD_SIZE = 50;
 
 const Cloud = (() => {
-    const SAVE_DELAY = 4000, PUBLISH_GAP = 12_000, BOARD_AGE = 60_000;
+    const SAVE_DELAY = 4000, PUBLISH_GAP = 12_000, BOARD_AGE = 60_000, MINUTE = 60_000;
     let link = { uid: null, base: null, active: false }; // whose progress this device holds, and what the cloud knew last
     try { link = { ...link, ...JSON.parse(store.get(CLOUD_KEY)) }; } catch (_) { /* start unlinked */ }
 
     let sdk = null, loading = null, user = null, status = 'guest';
     let timer = 0, running = null, again = false, lastPublish = 0, paused = false;
+    let answer = readAnswer(), provenAt = 0; // Google's answer when this page was just opened by it, and when the player last signed in there
     const boards = {}, seen = new Map();
 
     const available = () => !!FIREBASE_CONFIG;
@@ -25,7 +27,7 @@ const Cloud = (() => {
         if (!available()) return Promise.reject(new Error('no-config'));
         loading ??= (async () => {
             const [app, auth, db] = await Promise.all(['app', 'auth', 'firestore-lite'].map(name => import(`${FIREBASE_SDK}firebase-${name}.js`)));
-            const { emulators, ...config } = FIREBASE_CONFIG;
+            const { emulators, clientId, ...config } = FIREBASE_CONFIG;
             const instance = app.initializeApp(config);
             sdk = { auth, db, session: auth.getAuth(instance), store: db.getFirestore(instance) };
             if (emulators) {
@@ -124,10 +126,49 @@ const Cloud = (() => {
         if (next.xp < wanted.xp) schedule(PUBLISH_GAP);
     }
 
-    async function signIn() {
-        await load();
-        sdk.session.languageCode = currentLang;
-        await signedIn(await sdk.auth.signInWithPopup(sdk.session, new sdk.auth.GoogleAuthProvider()));
+    /** Opens Google's sign-in page in this tab. A pop-up would stay blank in browsers inside other apps. */
+    async function goToGoogle(purpose) {
+        await load(); // without a connection it fails here and not on an error page
+        const random = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+        const ticket = { purpose, state: random(), nonce: random(), at: Date.now() };
+        store.set(TICKET_KEY, JSON.stringify(ticket));
+        location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+            client_id: FIREBASE_CONFIG.clientId, redirect_uri: new URL('.', location.href).href, response_type: 'id_token',
+            scope: 'openid email profile', state: ticket.state, nonce: ticket.nonce, hl: currentLang,
+            ...(user?.email ? { login_hint: user.email } : { prompt: 'select_account' })
+        })}`);
+    }
+
+    /** What Google put behind the # of the address: { purpose, token } or { purpose, error }. Anything this device did not ask for is refused. */
+    function readAnswer() {
+        const found = new URLSearchParams(location.hash.slice(1)), token = found.get('id_token'), error = found.get('error');
+        if (!found.get('state') || !(token || error)) return null;
+        history.replaceState(null, '', location.pathname + location.search); // the token does not stay in the address
+        let ticket = null, nonce = null;
+        try { ticket = JSON.parse(store.get(TICKET_KEY)); } catch (_) { /* no ticket */ }
+        store.set(TICKET_KEY, '');
+        if (ticket?.state !== found.get('state') || Date.now() - ticket.at > 30 * MINUTE) return { error: 'expired' };
+        if (error) return { purpose: ticket.purpose, error };
+        try { nonce = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).nonce; } catch (_) { /* damaged */ }
+        return nonce === ticket.nonce ? { purpose: ticket.purpose, token } : { error: 'expired' };
+    }
+
+    const signIn = () => goToGoogle('signin');
+
+    /** Uses Google's answer. Returns what the player wanted: 'signin' or 'delete'. */
+    async function finishSignIn() {
+        try {
+            const { purpose, token, error } = answer;
+            if (error) throw Object.assign(new Error(error), { code: error });
+            await load();
+            const proof = sdk.auth.GoogleAuthProvider.credential(token);
+            if (purpose === 'delete' && user) await sdk.auth.reauthenticateWithCredential(user, proof);
+            else await signedIn(await sdk.auth.signInWithCredential(sdk.session, proof));
+            provenAt = Date.now();
+            return purpose;
+        } finally {
+            answer = null;
+        }
     }
 
     async function signedIn(result) {
@@ -142,11 +183,12 @@ const Cloud = (() => {
         await sdk.auth.signOut(sdk.session);
     }
 
-    /** Deletes the online data first, because nobody may do that once the account is gone. */
+    /** Deletes the online data first, because nobody may do that once the account is gone. Returns false when Google has to be asked first. */
     async function deleteAccount() {
         const account = user;
-        if (Date.now() - Date.parse(account.metadata.lastSignInTime) > 4 * 60_000) {
-            await sdk.auth.reauthenticateWithPopup(account, new sdk.auth.GoogleAuthProvider()); // Firebase wants a fresh sign-in
+        if (Date.now() - Math.max(provenAt, Date.parse(account.metadata.lastSignInTime)) > 4 * MINUTE) { // Firebase wants a fresh sign-in
+            await goToGoogle('delete');
+            return false;
         }
         paused = true;
         clearTimeout(timer);
@@ -156,6 +198,7 @@ const Cloud = (() => {
             await sdk.auth.deleteUser(account);
             saveLink({ uid: null, base: null, active: false });
             Object.keys(boards).forEach(k => delete boards[k]);
+            return true;
         } finally {
             paused = false;
         }
@@ -180,8 +223,8 @@ const Cloud = (() => {
     window.addEventListener('online', () => { if (link.active) sync(); });
 
     return {
-        available, load, start, changed, sync, signIn, signedIn, signOut, deleteAccount, top,
+        available, load, start, changed, sync, signIn, finishSignIn, signedIn, signOut, deleteAccount, top,
         profile: uid => seen.get(uid),
-        get status() { return status; }, get user() { return user; }, get linked() { return link.active; }, get sdk() { return sdk; }
+        get status() { return status; }, get user() { return user; }, get linked() { return link.active; }, get returning() { return !!answer; }, get sdk() { return sdk; }
     };
 })();
