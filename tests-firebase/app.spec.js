@@ -2,9 +2,9 @@
 import { test as base, expect } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-import { appPage } from '../tests/fake-firebase.js';
+import { appPage, googlePage } from '../tests/fake-firebase.js';
 
-const CONFIG = { apiKey: 'demo', authDomain: 'localhost', projectId: 'demo-blendlingo', appId: 'demo', emulators: { auth: 'http://127.0.0.1:9099', firestore: ['127.0.0.1', 8080] } };
+const CONFIG = { apiKey: 'demo', authDomain: 'localhost', projectId: 'demo-blendlingo', appId: 'demo', clientId: 'demo-client', emulators: { auth: 'http://127.0.0.1:9099', firestore: ['127.0.0.1', 8080] } };
 const test = base.extend({
     device: async ({ browser }, use) => {
         const server = createServer((_, res) => { res.setHeader('content-type', 'text/html'); res.end(appPage(CONFIG)); });
@@ -15,6 +15,7 @@ const test = base.extend({
             contexts.push(context);
             await context.route(/^https:/, route => {
                 const url = route.request().url(), headers = { 'access-control-allow-origin': '*' };
+                if (url.startsWith('https://accounts.google.com/')) return route.fulfill(googlePage(url, who).response);
                 return url.startsWith('https://www.gstatic.com/firebasejs/13.5.1/')
                     ? route.fulfill({ contentType: 'text/javascript', headers, body: readFileSync(`node_modules/firebase/${url.split('/').pop()}`) })
                     : route.fulfill({ contentType: 'text/css', headers, body: '' });
@@ -35,14 +36,11 @@ test.beforeEach(async ({ request }) => {
     await request.delete('http://127.0.0.1:9099/emulator/v1/projects/demo-blendlingo/accounts', { headers: { authorization: 'Bearer owner' } });
 });
 
-const signIn = async (page, who) => {
-    await page.evaluate(async name => {
-        switchTab('profile');
-        await Cloud.load();
-        const { auth, session } = Cloud.sdk;
-        const token = JSON.stringify({ sub: name, email: `${name}@example.com`, email_verified: true });
-        await Cloud.signedIn(await auth.signInWithCredential(session, auth.GoogleAuthProvider.credential(token)));
-    }, who);
+let who = null; // who Google says is signing in
+const signIn = async (page, name) => {
+    who = { uid: name, email: `${name}@example.com` };
+    await page.evaluate(() => switchTab('profile'));
+    await page.click('#cl-signin');
     await expect(page.locator('#cl-status')).toHaveText('Progress saved to your account.');
 };
 const read = async (request, path) => (await request.get(`http://127.0.0.1:8080/v1/projects/demo-blendlingo/databases/(default)/documents/${path}`, { headers: { authorization: 'Bearer owner' } })).json();

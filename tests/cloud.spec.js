@@ -1,5 +1,5 @@
 import { test as base, expect, day, getState, answerRight, next, startLesson } from './app.js';
-import { FakeServer } from './fake-firebase.js';
+import { APP, FakeServer } from './fake-firebase.js';
 
 const test = base.extend({
     server: async ({}, use) => { await use(new FakeServer()); },
@@ -137,29 +137,78 @@ test('deleting the account removes everything online and nothing on the device',
     const page = await device({ state: { xp: 300 } });
     await signIn(page);
     await expect.poll(() => server.docs.size).toBe(2);
-    await page.evaluate(() => { window.oldSignIn = true; Cloud.user.metadata.lastSignInTime = new Date(0).toUTCString(); });
     await page.click('#cl-delete');
     await page.click('#msg-confirm-btn');
     await expect(page.locator('#msg-text')).toHaveText('Your account was deleted.');
-    expect(server.calls.slice(-3)).toEqual(['reauth', 'deleteAll', 'deleteUser']); // data goes first, while it is still allowed
+    expect(server.calls.slice(-2)).toEqual(['deleteAll', 'deleteUser']); // data goes first, while it is still allowed
     await page.evaluate(() => { addXP(10); return Cloud.sync(); });
     expect(server.docs.size).toBe(0);
     expect((await getState(page)).xp).toBe(310);
 });
 
-test('sign-in problems are explained, closing the window is not one', async ({ device, server }) => {
-    const page = await device();
+test('deleting after an old sign-in goes through Google and asks once more', async ({ device, server }) => {
+    const page = await device({ state: { xp: 300 } });
+    await signIn(page);
+    await expect.poll(() => server.docs.size).toBe(2);
+    await page.evaluate(() => { localStorage.oldSignIn = '1'; });
+    await page.reload();
     await openProfile(page);
-    for (const [code, text] of [['auth/popup-blocked', 'Allow pop-ups'], ['auth/network-request-failed', 'internet connection'], ['auth/unauthorized-domain', 'unauthorized-domain']]) {
+    await page.click('#cl-delete');
+    await page.click('#msg-confirm-btn');
+    await page.waitForURL(APP);
+    await expect.poll(() => server.calls.includes('reauth')).toBe(true);
+    expect(server.asked.login_hint).toBe('ana@example.com');
+    await expect(page.locator('#msg-confirm-btn')).toBeVisible();
+    expect(server.docs.size).toBe(2); // nothing is gone before the second yes
+    await page.click('#msg-confirm-btn');
+    await expect(page.locator('#msg-text')).toHaveText('Your account was deleted.');
+    expect(server.docs.size).toBe(0);
+});
+
+test('signing in never needs a second window', async ({ device, server }) => {
+    const page = await device({ state: { xp: 40 } });
+    await page.evaluate(() => { window.open = () => { throw new Error('pop-up'); }; });
+    await signIn(page);
+    expect(page.context().pages().length).toBe(1);
+    expect(page.url()).toBe(APP); // the token is gone from the address
+    expect(await page.evaluate(() => localStorage.blendlingo_signin_v1)).toBe('');
+    expect(server.asked).toMatchObject({ client_id: 'fake-client', redirect_uri: APP, response_type: 'id_token', prompt: 'select_account', hl: 'en' });
+    await expect(page.locator('#nav-profile')).toHaveAttribute('aria-current', 'page');
+});
+
+test('sign-in problems are explained, pressing Cancel at Google is not one', async ({ device, server }) => {
+    const page = await device();
+    for (const [code, text] of [['auth/network-request-failed', 'internet connection'], ['auth/unauthorized-domain', 'unauthorized-domain']]) {
         server.signInError = code;
+        await openProfile(page);
         await page.click('#cl-signin');
         await expect(page.locator('#msg-text')).toContainText(text);
         await page.click('#msg-actions button');
+        await expect(page.locator('#cl-signin')).toBeVisible();
     }
-    server.signInError = 'auth/popup-closed-by-user';
+    Object.assign(server, { signInError: null, cancel: true });
     await page.click('#cl-signin');
-    await page.waitForTimeout(150);
+    await page.waitForURL(APP);
+    await expect(page.locator('#cl-signin')).toBeVisible();
     await expect(page.locator('#msg-modal')).toBeHidden();
+    server.cancel = false;
+    await signIn(page);
+});
+
+test('an answer this device did not ask for is refused', async ({ device, server }) => {
+    const page = await device();
+    for (const changes of [{ answer: { state: 'other' } }, { claims: { nonce: 'other' } }, { answer: { id_token: 'damaged' } }]) {
+        server.googleChanges = changes;
+        await openProfile(page);
+        await page.click('#cl-signin');
+        await expect(page.locator('#msg-text')).toContainText('expired');
+        await page.click('#msg-actions button');
+    }
+    await page.goto(`${APP}empty`);
+    await page.goto(`${APP}#state=1&id_token=a.b.c`); // a link somebody sent
+    await expect(page.locator('#msg-text')).toContainText('expired');
+    expect(page.url()).not.toContain('id_token');
+    expect(server.calls).not.toContain('signIn');
 });
 
 test('a refused public profile does not stop the progress from being saved', async ({ device, server }) => {
@@ -180,6 +229,8 @@ test('leaderboard: order, ties, own place, week and all time', async ({ device, 
     const rows = async () => (await page.locator('#tab-profile ol li').allInnerTexts()).map(r => r.replace(/\s+/g, ' ').trim());
     await expect(page.locator('#tab-profile ol li')).toHaveCount(3);
     expect(await rows()).toEqual([expect.stringMatching(/^1 Leo .*80 XP$/), expect.stringMatching(/^2 Me You • .*50 XP$/), expect.stringMatching(/^3 Mia .*20 XP$/)]);
+    const avatar = await page.locator('#tab-profile ol li [data-part="avatar"] svg').first().boundingBox();
+    expect(Math.min(avatar.width, avatar.height)).toBeGreaterThan(30);
     await page.click('#lb-all');
     await expect(page.locator('#tab-profile ol li')).toHaveCount(4);
     expect(await rows()).toEqual([expect.stringMatching(/^1 Mia .*900 XP$/), expect.stringMatching(/^2 Me .*350 XP$/), expect.stringMatching(/^3 .*300 XP$/), expect.stringMatching(/^3 .*300 XP$/)]);

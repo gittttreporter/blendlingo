@@ -1490,6 +1490,7 @@
         }
 
         function playSfx(kind) {
+            if (navigator.userActivation?.hasBeenActive === false) return; // browsers forbid sound before the first tap or key
             if (kind === 'click') {
                 tone(540, 0.05, 'triangle', 0.05);
             } else if (kind === 'correct') {
@@ -3502,7 +3503,7 @@
             refreshIcons();
             if (firstVisit) openDialog('lang-modal');
             // Another device may have saved the streak already, so freezes are only used after catching up
-            Cloud.start().then(useFreezes);
+            startCloud();
         });
         document.addEventListener('visibilitychange', () => { if (!document.hidden) (Cloud.linked ? Cloud.sync() : Promise.resolve()).then(useFreezes); });
     </script>
