@@ -80,10 +80,10 @@ function useFreezes() {
 
 /** Newer progress from another device. */
 function adoptState(progress) {
-    const next = sanitizeState({ ...state, ...progress });
-    if (JSON.stringify(next) === JSON.stringify(state)) return;
+    const next = sanitizeState({ ...state, ...progress }), same = JSON.stringify(next) === JSON.stringify(state);
     state = next;
-    store.set('blendlingo_state_v1', JSON.stringify(state));
+    store.set('blendlingo_state_v1', JSON.stringify(state)); // also when it is the same: the first sync gives a nickname
+    if (same) return;
     renderAll();
 }
 

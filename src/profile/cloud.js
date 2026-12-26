@@ -90,7 +90,7 @@ const Cloud = (() => {
         const { uid } = user, known = link.uid === uid;
         // Progress of somebody else who used this device before is never mixed in
         const stranger = !!link.uid && !known, mine = stranger ? createDefaultState() : state;
-        mine.name ||= `Cube${1000 + Math.floor(Math.random() * 9000)}`; // a name in the cloud wins over this one
+        mine.name ||= (known && link.base?.name) || `Cube${1000 + Math.floor(Math.random() * 9000)}`; // a name in the cloud wins over this one
         const local = Progress.pick(mine);
         const merged = await sdk.db.runTransaction(sdk.store, async tx => {
             const doc = await tx.get(saveRef(uid));

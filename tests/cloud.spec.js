@@ -64,6 +64,22 @@ test('a finished lesson is sent by itself, and a reload stays signed in', async 
     await expect(page.locator('#stat-xp')).toHaveText('999');
 });
 
+test('the automatic nickname stays the same after a reload', async ({ device, server }) => {
+    const page = await device({ state: { xp: 100 } });
+    await signIn(page);
+    const { name } = server.save('ana');
+    expect(name).toMatch(/^Cube\d{4}$/);
+    for (let i = 0; i < 2; i++) {
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => Cloud.status)).toBe('saved');
+        expect([(await getState(page)).name, server.save('ana').name]).toEqual([name, name]);
+    }
+    await page.evaluate(() => { localStorage.blendlingo_state_v1 = JSON.stringify({ ...state, name: '' }); }); // left behind by the first version
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => Cloud.status)).toBe('saved');
+    expect(server.save('ana').name).toBe(name);
+});
+
 test('what happens while a sync is on its way is not lost', async ({ device }) => {
     const page = await device({ state: { xp: 10 } });
     await signIn(page);
