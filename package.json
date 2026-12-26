@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && playwright test"
+    "test": "npm run build && playwright test",
+    "test:firebase": "npm run build && npx -y firebase-tools@16.0.1 emulators:exec --only auth,firestore --project demo-blendlingo \"playwright test -c tests-firebase\""
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.66.1",
+    "firebase": "^13.5.1",
     "lucide": "1.96.0",
     "tailwindcss": "3.4.19"
   }

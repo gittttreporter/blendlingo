@@ -1,9 +1,10 @@
 // Shared fixture: opens the built app with a chosen language and saved progress.
 import { test as base, expect } from '@playwright/test';
-import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 
 export { expect };
-export const APP_URL = pathToFileURL('dist/index.html').href;
+// A made-up web address: saves behave as on the real site, a file:// page can lose them on reload
+export const APP_URL = 'https://blendlingo.test/';
 
 export const test = base.extend({
     /** openApp({ lang, state }) loads the page. Any page error or console warning fails the test. */
@@ -15,7 +16,9 @@ export const test = base.extend({
             if (['error', 'warning'].includes(m.type()) && !noise.test(m.text())) problems.push(m.text());
         });
         // Tests never touch the network: web fonts get an empty stylesheet
-        await page.route(/^https?:/, route => route.fulfill({ contentType: 'text/css', headers: { 'access-control-allow-origin': '*' }, body: '' }));
+        await page.route(/^https?:/, route => route.fulfill(route.request().url() === APP_URL
+            ? { contentType: 'text/html', body: readFileSync('dist/index.html', 'utf8') }
+            : { contentType: 'text/css', headers: { 'access-control-allow-origin': '*' }, body: '' }));
 
         await use(async ({ lang = 'en', state = null } = {}) => {
             await page.addInitScript(([l, s]) => {

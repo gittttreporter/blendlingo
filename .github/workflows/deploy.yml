@@ -33,9 +33,27 @@ jobs:
         with:
           path: dist
 
+  # Accounts, leaderboard and security rules against the Firebase emulators
+  firebase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:firebase
+
   # Runs only when every test passed
   deploy:
-    needs: test
+    needs: [test, firebase]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
