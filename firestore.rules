@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// Paste into the Firebase console: Firestore Database > Rules. Tested by tests-firebase/.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Private progress of one player
+    match /saves/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['data', 'updated'])
+        && request.resource.data.keys().hasAll(['data', 'updated'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 60000
+        && request.resource.data.updated == request.time;
+    }
+
+    // Public profiles: everybody may read, only the owner may write
+    match /profiles/{uid} {
+      function isCount(v, max) {
+        return v is int && v >= 0 && v <= max;
+      }
+
+      function validProfile() {
+        let p = request.resource.data;
+        let fields = ['name', 'xp', 'weekScore', 'streak', 'lastDailyDate', 'lessons', 'bosses', 'blitz', 'equipped', 'layout', 'hidden', 'updated'];
+        return p.keys().hasOnly(fields) && p.keys().hasAll(fields)
+          && p.name is string && p.name.matches('^[\\p{L}\\p{N} _.-]{3,20}$')
+          && isCount(p.xp, 10000000)
+          && isCount(p.weekScore, 100000000000)
+          && p.weekScore % 1000000 <= p.xp
+          // not in a future week: weeks since 1970, starting on Monday
+          && int(p.weekScore / 1000000) <= int((int(request.time.toMillis() / 86400000) + 3) / 7)
+          && isCount(p.streak, 20000)
+          && p.lastDailyDate is string && p.lastDailyDate.size() <= 10
+          && p.lessons is list && p.lessons.size() <= 200
+          && p.bosses is list && p.bosses.size() <= 50
+          && isCount(p.blitz, 1000000)
+          && p.equipped is map && p.equipped.size() <= 20
+          && p.layout is list && p.layout.size() <= 50
+          && p.hidden is list && p.hidden.size() <= 50
+          && p.updated == request.time;
+      }
+
+      // Slows down cheating: small steps, and not many of them. The app checks the same limits in Progress.limitUpload().
+      function plausible() {
+        let p = request.resource.data;
+        let old = resource.data;
+        let sameWeek = int(p.weekScore / 1000000) == int(old.weekScore / 1000000);
+        let gained = p.xp > old.xp ? p.xp - old.xp : 0;
+        return request.time > old.updated + duration.value(10, 's')
+          && gained <= 3000
+          && p.weekScore % 1000000 <= gained + (sameWeek ? old.weekScore % 1000000 : 0);
+      }
+
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create: if isOwner(uid) && validProfile() && request.resource.data.xp <= 30000;
+      allow update: if isOwner(uid) && validProfile() && plausible();
+      allow delete: if isOwner(uid);
+    }
+  }
+}

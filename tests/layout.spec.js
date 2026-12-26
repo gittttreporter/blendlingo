@@ -14,6 +14,10 @@ const screens = {
     'sandbox, Edit Mode with sidebar': () => { sandboxEditor.run('toggleMode'); sandboxEditor.run('sidebar'); },
     'sandbox menu': () => sandboxEditor.run('more'),
     'sandbox tool running': () => { sandboxEditor.closeMenu(); sandboxEditor.run('grab'); },
+    'profile': () => { sandboxEditor.cancel(); switchTab('profile'); },
+    'profile editor': () => { state.hiddenBlocks = ['streak']; toggleProfileEditing(); },
+    'leaderboard': () => openProfileView('top'),
+    'shop': () => { state.xp = 700; openProfileView('shop'); tryOn('frame_wire'); },
     'settings': () => { sandboxEditor.cancel(); openSettings(); },
     'bug report': () => openBugModal(),
     'language': () => { closeBugModal(); openLangModal(); },
@@ -49,10 +53,10 @@ for (const width of [320, 360, 390, 640, 768, 1024, 1280, 1440]) for (const font
         await page.setViewportSize({ width, height: 780 });
         await openApp({ lang: 'de', state: { xp: 12500, streak: 120, lastDailyDate: day(), mistakes: [] } });
         if (font === 'wide') await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
-        for (const tab of ['tree', 'blitz', 'dict', 'sandbox']) {
-            await page.evaluate(t => switchTab(t), tab);
+        for (const tab of ['tree', 'blitz', 'dict', 'sandbox', 'profile', 'top', 'shop', 'editor']) {
+            await page.evaluate(t => { if (t === 'editor') { switchTab('profile'); toggleProfileEditing(); } else if (['top', 'shop'].includes(t)) openProfileView(t); else switchTab(t); }, tab);
             const clipped = await page.evaluate(() => [...document.querySelectorAll('header *, main *')]
-                .filter(el => el.offsetParent && !el.closest('.ed-tools') && el.getBoundingClientRect().right > innerWidth + 1) // the tool row scrolls sideways
+                .filter(el => el.offsetParent && !el.closest('.ed-tools, .scroll-row') && el.getBoundingClientRect().right > innerWidth + 1) // these rows scroll sideways
                 .map(el => `${el.tagName} ${el.textContent.trim().slice(0, 40)}`));
             expect(clipped, tab).toEqual([]);
         }

@@ -20,6 +20,9 @@
             background-color: #161618;
             color: #f3f4f6;
             font-family: 'Nunito', system-ui, sans-serif;
+        }
+        /* Only on html: on body it would stop the header and the shop preview from staying in place */
+        html {
             overflow-x: hidden;
         }
         code, pre, .font-mono {
@@ -190,7 +193,7 @@
 
     <!-- ==================== STICKY TOP HEADER ==================== -->
     <header id="app-header" class="sticky top-0 z-40 w-full bg-[#1f1f22]/85 backdrop-blur-xl border-b border-[#38383d] shadow-lg shadow-black/20">
-        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div class="max-w-6xl 2xl:max-w-[1400px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
             <!-- Brand Logo -->
             <button type="button" onclick="switchTab('tree')" class="flex items-center gap-2 sm:gap-2.5 min-h-[44px] min-w-0 group" aria-label="BlendLingo">
                 <span class="shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#ff9429] to-[#ea7600] flex items-center justify-center shadow-lg shadow-[#ea7600]/30 border border-white/20 group-hover:scale-105 transition-transform">
@@ -201,21 +204,25 @@
 
             <!-- Desktop Navigation -->
             <nav class="hidden lg:flex items-center gap-1.5 bg-[#161618]/80 p-1 rounded-2xl border border-[#323238]">
-                <button id="nav-tree" onclick="switchTab('tree')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 bg-[#ea7600]/15 text-[#ff8800] border border-[#ea7600]/40" aria-current="page">
+                <button id="nav-tree" onclick="switchTab('tree')" class="nav-btn whitespace-nowrap px-3 xl:px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 bg-[#ea7600]/15 text-[#ff8800] border border-[#ea7600]/40" aria-current="page">
                     <i data-lucide="git-branch" class="w-4 h-4"></i>
                     <span data-i18n="nav_tree">Lecții</span>
                 </button>
-                <button id="nav-blitz" onclick="switchTab('blitz')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 text-gray-300 hover:text-white hover:bg-[#333333] border border-transparent">
+                <button id="nav-blitz" onclick="switchTab('blitz')" class="nav-btn whitespace-nowrap px-3 xl:px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 text-gray-300 hover:text-white hover:bg-[#333333] border border-transparent">
                     <i data-lucide="zap" class="w-4 h-4 text-[#ffc800]"></i>
                     <span data-i18n="nav_blitz">Blitz</span>
                 </button>
-                <button id="nav-dict" onclick="switchTab('dict')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 text-gray-300 hover:text-white hover:bg-[#333333] border border-transparent">
+                <button id="nav-dict" onclick="switchTab('dict')" class="nav-btn whitespace-nowrap px-3 xl:px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 text-gray-300 hover:text-white hover:bg-[#333333] border border-transparent">
                     <i data-lucide="book-open" class="w-4 h-4 text-[#60a5fa]"></i>
                     <span data-i18n="nav_dict">Dicționar</span>
                 </button>
-                <button id="nav-sandbox" onclick="switchTab('sandbox')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 text-gray-300 hover:text-white hover:bg-[#333333] border border-transparent">
+                <button id="nav-sandbox" onclick="switchTab('sandbox')" class="nav-btn whitespace-nowrap px-3 xl:px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 text-gray-300 hover:text-white hover:bg-[#333333] border border-transparent">
                     <i data-lucide="cuboid" class="w-4 h-4 text-[#ce82ff]"></i>
                     <span data-i18n="nav_sandbox">Sandbox 3D</span>
+                </button>
+                <button id="nav-profile" onclick="switchTab('profile')" class="nav-btn whitespace-nowrap px-3 xl:px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 text-gray-300 hover:text-white hover:bg-[#333333] border border-transparent">
+                    <i data-lucide="user" class="w-4 h-4 text-[#5eead4]"></i>
+                    <span data-i18n="nav_profile"></span>
                 </button>
             </nav>
 
@@ -234,13 +241,13 @@
                     <span id="stat-gems" class="font-mono font-extrabold text-sm text-[#58cc02]">50</span>
                 </div>
                 <!-- Quick toggles: large screens only, always available in Settings -->
-                <button onclick="toggleMute()" class="js-mute-btn hidden xl:flex w-11 h-11 items-center justify-center rounded-xl bg-[#2a2a30] hover:bg-[#36363e] border border-[#3e3e46] text-gray-200 transition-colors" data-i18n-title="settings_sound">
+                <button onclick="toggleMute()" class="js-mute-btn hidden 2xl:flex w-11 h-11 items-center justify-center rounded-xl bg-[#2a2a30] hover:bg-[#36363e] border border-[#3e3e46] text-gray-200 transition-colors" data-i18n-title="settings_sound">
                     <span class="js-mute-icon"></span>
                 </button>
-                <button onclick="toggleOsKeymap()" class="hidden xl:flex h-11 px-2.5 items-center rounded-xl bg-[#2a2a30] hover:bg-[#36363e] border border-[#3e3e46] text-xs font-mono font-extrabold text-amber-300 transition-colors" data-i18n-title="settings_keymap">
+                <button onclick="toggleOsKeymap()" class="hidden 2xl:flex h-11 px-2.5 items-center rounded-xl bg-[#2a2a30] hover:bg-[#36363e] border border-[#3e3e46] text-xs font-mono font-extrabold text-amber-300 transition-colors" data-i18n-title="settings_keymap">
                     <span class="js-os-badge">WIN</span>
                 </button>
-                <button onclick="openLangModal()" class="hidden xl:flex h-11 px-2.5 items-center gap-1.5 rounded-xl bg-[#2a2a30] hover:bg-[#36363e] border border-[#3e3e46] text-xs font-mono font-extrabold text-white transition-colors" data-i18n-title="settings_language">
+                <button onclick="openLangModal()" class="hidden 2xl:flex h-11 px-2.5 items-center gap-1.5 rounded-xl bg-[#2a2a30] hover:bg-[#36363e] border border-[#3e3e46] text-xs font-mono font-extrabold text-white transition-colors" data-i18n-title="settings_language">
                     <i data-lucide="globe" class="w-4 h-4 text-[#60a5fa]"></i>
                     <span class="js-lang-badge uppercase">RO</span>
                 </button>
@@ -474,6 +481,9 @@
                 <div id="sandbox-editor" class="flex-1 min-h-[300px]"></div>
             </div>
         </section>
+
+        <!-- Profile, leaderboard and shop: src/profile/ -->
+        <section id="tab-profile" class="hidden"></section>
     </main>
 
     <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
@@ -493,6 +503,10 @@
         <button id="m-nav-sandbox" onclick="switchTab('sandbox')" class="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-gray-400 text-xs font-bold">
             <i data-lucide="cuboid" class="w-5 h-5 text-[#ce82ff]"></i>
             <span data-i18n="nav_sandbox">Sandbox</span>
+        </button>
+        <button id="m-nav-profile" onclick="switchTab('profile')" class="flex flex-col items-center gap-1 px-1.5 min-[360px]:px-3 py-1 rounded-xl text-gray-400 text-xs font-bold">
+            <i data-lucide="user" class="w-5 h-5 text-[#5eead4]"></i>
+            <span data-i18n="nav_profile"></span>
         </button>
     </nav>
 
@@ -683,6 +697,11 @@
     <canvas id="confetti-canvas" class="fixed inset-0 z-[70] pointer-events-none hidden"></canvas>
 
     <script>
+        // localStorage can throw (private mode, sandboxed previews), so never touch it directly
+        const store = {
+            get(key) { try { return localStorage.getItem(key); } catch (_) { return null; } },
+            set(key, value) { try { localStorage.setItem(key, value); } catch (_) {} }
+        };
 /*__EDITOR__*/
         /* ==================== 1. TRANSLATIONS (EN, RO, DE, FR) ==================== */
         const I18N = {
@@ -1288,12 +1307,6 @@
             }
         };
 
-        // localStorage can throw (private mode, sandboxed previews), so never touch it directly
-        const store = {
-            get(key) { try { return localStorage.getItem(key); } catch (_) { return null; } },
-            set(key, value) { try { localStorage.setItem(key, value); } catch (_) {} }
-        };
-
         function esc(value) {
             return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
@@ -1379,6 +1392,8 @@
         let currentLang = store.get('blendlingo_lang_v1');
         if (!I18N[currentLang]) currentLang = null;
 
+        Object.entries(PROFILE_TEXTS).forEach(([key, texts]) => ['ro', 'en', 'de', 'fr'].forEach((lang, i) => { I18N[lang][key] = texts[i]; }));
+
         function t(key, vars = {}) {
             const lang = currentLang || 'ro';
             const text = I18N[lang]?.[key] ?? I18N.ro[key] ?? key;
@@ -1422,6 +1437,7 @@
             renderDictCategories();
             renderDictionary();
             sandboxEditor?.refresh();
+            renderProfileTab();
         }
 
         function openSettings() {
@@ -1906,7 +1922,17 @@
                 completedLessons: [],
                 bossCleared: [],
                 osKeymap: 'win',
-                blitzHighScore: 0
+                blitzHighScore: 0,
+                // Shop and profile
+                xpSpent: 0,
+                freezes: 0,
+                owned: [],
+                name: '',
+                equipped: {},
+                layout: [],
+                hiddenBlocks: [],
+                week: Progress.weekOf(),
+                weekXp: 0
             };
         }
 
@@ -1914,7 +1940,7 @@
         function sanitizeState(raw) {
             const clean = createDefaultState();
             if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return clean;
-            ['xp', 'gems', 'streak', 'blitzHighScore'].forEach(k => {
+            ['xp', 'gems', 'streak', 'blitzHighScore', 'xpSpent', 'freezes', 'week', 'weekXp'].forEach(k => {
                 if (Number.isFinite(raw[k]) && raw[k] >= 0) clean[k] = Math.floor(raw[k]);
             });
             const ids = (list, allowed) => Array.isArray(list) ? [...new Set(list.filter(id => allowed.has(id)))] : [];
@@ -1925,6 +1951,14 @@
             clean.mistakes = ids(mistakes.map(m => (typeof m === 'string' ? m : stepKey(m))), STEPS_BY_KEY);
             if (typeof raw.lastDailyDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastDailyDate)) clean.lastDailyDate = raw.lastDailyDate;
             if (raw.osKeymap === 'mac') clean.osKeymap = 'mac';
+            clean.freezes = Math.min(MAX_FREEZES, clean.freezes);
+            // Ids of items this version does not know are kept: they may come from a newer one
+            const texts = list => (Array.isArray(list) ? [...new Set(list.filter(id => typeof id === 'string' && /^\w{1,40}$/.test(id)))].slice(0, 500) : []);
+            clean.owned = texts(raw.owned);
+            clean.layout = texts(raw.layout);
+            clean.hiddenBlocks = texts(raw.hiddenBlocks);
+            clean.equipped = cleanEquipped(raw.equipped);
+            if (typeof raw.name === 'string' && NAME_RULE.test(raw.name)) clean.name = raw.name;
             if (Array.isArray(raw.bugReports)) {
                 clean.bugReports = raw.bugReports
                     .filter(r => r && typeof r === 'object' && typeof r.desc === 'string')
@@ -2095,6 +2129,7 @@
 
         function saveState() {
             store.set('blendlingo_state_v1', JSON.stringify(state));
+            Cloud.changed();
         }
 
         function recordMistake(step) {
@@ -2124,9 +2159,10 @@
         }
 
         function addXP(amount) {
-            const prevLvl = 1 + Math.floor(state.xp / 100);
-            state.xp += Math.max(0, Math.round(amount));
-            const newLvl = 1 + Math.floor(state.xp / 100);
+            const prevLvl = levelOf(state.xp), gained = Math.max(0, Math.round(amount));
+            state.xp += gained;
+            Progress.addWeekXp(state, gained);
+            const newLvl = levelOf(state.xp);
             saveState();
             updateStatsHUD();
             if (newLvl > prevLvl) {
@@ -2220,7 +2256,7 @@
 
         function switchTab(tabName) {
             playSfx('click');
-            ['tree', 'blitz', 'dict', 'sandbox'].forEach(name => {
+            ['tree', 'blitz', 'dict', 'sandbox', 'profile'].forEach(name => {
                 const sec = document.getElementById(`tab-${name}`);
                 if (sec) sec.classList.toggle('hidden', name !== tabName);
 
@@ -2228,7 +2264,7 @@
                 if (dBtn) {
                     const active = name === tabName;
                     if (active) dBtn.setAttribute('aria-current', 'page'); else dBtn.removeAttribute('aria-current');
-                    dBtn.className = `nav-btn px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 border transition-colors ${
+                    dBtn.className = `nav-btn whitespace-nowrap px-3 xl:px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 border transition-colors ${
                         active
                             ? 'bg-[#ea7600]/15 text-[#ff8800] border-[#ea7600]/40'
                             : 'text-gray-300 hover:text-white hover:bg-[#333333] border-transparent'
@@ -2239,7 +2275,7 @@
                 if (mBtn) {
                     const active = name === tabName;
                     if (active) mBtn.setAttribute('aria-current', 'page'); else mBtn.removeAttribute('aria-current');
-                    mBtn.className = `flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-xs transition-colors ${
+                    mBtn.className = `flex flex-col items-center gap-1 px-1.5 min-[360px]:px-3 py-1 rounded-xl text-xs transition-colors ${
                         active ? 'text-[#ff8800] font-extrabold' : 'text-gray-400 font-bold'
                     }`;
                 }
@@ -2250,6 +2286,7 @@
             document.getElementById('app-main').classList.toggle('max-w-6xl', tabName !== 'sandbox');
             document.getElementById('app-main').classList.toggle('max-w-[1700px]', tabName === 'sandbox');
             if (tabName === 'sandbox') openSandbox();
+            if (tabName === 'profile') { profileView = 'me'; profileEditing = false; tryingOn = null; renderProfileTab(); }
 
             if (tabName !== 'blitz' && blitzActive) {
                 endBlitz();
@@ -2295,27 +2332,14 @@
             if (mistakesBtn) mistakesBtn.disabled = mistakesCount === 0;
 
             // Level & badges
-            const level = 1 + Math.floor(state.xp / 100);
-            const ranks = ['Default Cube', 'Mesh Apprentice', 'Topology Artist', 'Shader Wizard', 'Blender Master'];
-            const rankName = ranks[Math.min(ranks.length - 1, level - 1)];
             const lvlEl = document.getElementById('profile-level-text');
             const rankEl = document.getElementById('profile-rank-text');
-            if (lvlEl) lvlEl.textContent = t('level_lbl', { n: level });
-            if (rankEl) rankEl.textContent = rankName;
+            if (lvlEl) lvlEl.textContent = t('level_lbl', { n: levelOf(state.xp) });
+            if (rankEl) rankEl.textContent = rankOf(state.xp);
 
             const badgesRow = document.getElementById('badges-row');
             if (badgesRow) {
-                const badges = [
-                    { label: 'Cube Slayer', ok: doneMain >= 1 },
-                    { label: 'Topo Wizard', ok: doneMain >= 6 },
-                    { label: 'Blitz Master', ok: state.blitzHighScore >= 100 },
-                    { label: 'Sculpt Pro', ok: state.completedLessons.includes('m6_l2') }
-                ];
-                badgesRow.innerHTML = badges.map(b => `
-                    <span class="px-2 py-0.5 rounded-lg font-mono text-[10px] font-bold border ${
-                        b.ok ? 'bg-[#58cc02]/15 border-[#58cc02]/50 text-[#58cc02]' : 'bg-[#18181c] border-[#34343b] text-gray-400'
-                    }">${b.label}</span>
-                `).join('');
+                badgesRow.innerHTML = badgesHtml(myProfile());
             }
 
             // Bug count badge
@@ -2329,33 +2353,10 @@
             // Mastery per category panel
             const masteryGrid = document.getElementById('mastery-bars-grid');
             if (masteryGrid) {
-                const cats = [
-                    { name: 'Introducing', color: '#ff8800', ids: ['m1_l1', 'm1_l2', 'm1_l3', 'm1_p', 'm4_l1', 'm4_l3', 'm4_p'] },
-                    { name: 'Modeling', color: '#60a5fa', ids: ['m2_l1', 'm2_l2', 'm2_l3', 'm2_p', 'm3_l1', 'm3_l2', 'm3_l3', 'm3_l4', 'm3_p', 'm4_l2', 'm6_l1', 'm6_p'] },
-                    { name: 'Sculpting', color: '#ce82ff', ids: ['m6_l2'] },
-                    { name: 'Painting', color: '#f472b6', ids: ['m5_l1', 'm6_l2'] },
-                    { name: 'Shading', color: '#ffc800', ids: ['m5_l1', 'm5_l2', 'm5_p'] },
-                    { name: 'Animation', color: '#58cc02', ids: ['m6_l3'] }
-                ];
-                let sumPct = 0;
-                masteryGrid.innerHTML = cats.map(c => {
-                    const done = c.ids.filter(id => state.completedLessons.includes(id)).length;
-                    const pct = Math.round((done / Math.max(1, c.ids.length)) * 100);
-                    sumPct += pct;
-                    return `
-                        <div class="bg-[#18181c] border border-[#34343b] rounded-2xl p-3 space-y-1.5">
-                            <div class="flex items-center justify-between text-[11px] font-bold">
-                                <span class="text-gray-200 truncate">${t(`cat_${c.name}`)}</span>
-                                <span class="font-mono" style="color:${c.color}">${pct}%</span>
-                            </div>
-                            <div class="w-full h-2 bg-[#2a2a30] rounded-full overflow-hidden">
-                                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%;background:${c.color};"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                masteryGrid.innerHTML = masteryHtml(state.completedLessons);
                 const overallEl = document.getElementById('mastery-overall-pct');
-                if (overallEl) overallEl.textContent = t('overall_pct', { n: Math.round(sumPct / cats.length) });
+                const average = MASTERY.reduce((sum, cat) => sum + masteryPercent(cat, state.completedLessons), 0) / MASTERY.length;
+                if (overallEl) overallEl.textContent = t('overall_pct', { n: Math.round(average) });
             }
         }
 
@@ -3148,6 +3149,7 @@
                 notes.push(t('lesson_done_body', { correct: correctCount, total, xp }));
                 if (lesson.id === 'daily_challenge') {
                     if (state.lastDailyDate !== localDay()) {
+                        Progress.applyFreezes(state, localDay()); // the page may have been open since yesterday
                         state.streak = currentStreak() + 1;
                         state.lastDailyDate = localDay();
                         state.gems += 15;
@@ -3499,7 +3501,10 @@
             renderAll();
             refreshIcons();
             if (firstVisit) openDialog('lang-modal');
+            // Another device may have saved the streak already, so freezes are only used after catching up
+            Cloud.start().then(useFreezes);
         });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) (Cloud.linked ? Cloud.sync() : Promise.resolve()).then(useFreezes); });
     </script>
 </body>
 </html>
